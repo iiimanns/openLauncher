@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenLauncher</string>
+    <string name="app_name">OpenLauncher Gw</string>
     <!-- Non-UI marker: set to true only in translated values-<tag> files. -->
     <bool name="language_supported">false</bool>
     <string name="search_placeholder">Search apps</string>
@@ -551,10 +551,10 @@
     <string name="folder_icon_style_bare">Icon only</string>
     <string name="folder_icon_style_bare_desc">No backdrop or border around folder icons</string>
     <string name="folder_icon_title">Folder icon</string>
-    <string name="folder_icon_default_subtitle">App preview</string>
+    <string name="folder_icon_default_subtitle">Default folder icon</string>
     <string name="folder_icon_custom_subtitle">Custom icon</string>
     <string name="change_folder_icon_title">Change folder icon</string>
-    <string name="change_folder_icon_default_desc">Shows the apps inside the folder</string>
+    <string name="change_folder_icon_default_desc">A single folder icon</string>
     <string name="drawer_folders_section_title">Folders</string>
     <string name="rail_a11y_folders">Folders</string>
     <string name="rail_a11y_jump_folders">Jump to folders</string>

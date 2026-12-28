@@ -1,5 +1,9 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -195,6 +199,8 @@ fun AlphabetOverlay(
     inlineNotificationActions: InlineNotificationActions? = null,
     nowMillis: Long = 0L,
     folderIconStyle: FolderIconStyle = FolderIconStyle.CARD,
+    /** The section under the user's scroll position, or null a moment after scrolling stops. */
+    onScrollSectionChange: (RailEntry?) -> Unit = {},
 ) {
     val density = LocalDensity.current
     val containerSize = LocalWindowInfo.current.containerSize
@@ -261,6 +267,30 @@ fun AlphabetOverlay(
                 visibleRows = visibleRows,
                 firstVisibleItemIndex = listState.firstVisibleItemIndex,
             )
+        }
+    }
+
+    val currentOnScrollSectionChange by rememberUpdatedState(onScrollSectionChange)
+    LaunchedEffect(listState, appIndex, isScrubbing, isActive) {
+        if (isScrubbing || !isActive) {
+            currentOnScrollSectionChange(null)
+            return@LaunchedEffect
+        }
+        snapshotFlow {
+            if (!listState.isScrollInProgress) {
+                null
+            } else {
+                // The placeholder row index makes the helper resolve the first visible row.
+                resolveDisplayedScrubEntry(
+                    activeEntry = RailEntry.Launcher,
+                    appIndex = appIndex,
+                    visibleRows = listOf(VisibleRowInfo(index = -1, offset = 0)),
+                    firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                )
+            }
+        }.collectLatest { entry ->
+            if (entry == null) delay(600)
+            currentOnScrollSectionChange(entry)
         }
     }
 

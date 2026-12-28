@@ -1,5 +1,7 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import io.github.bonfiglioalessio.openlauncher.ui.components.folderBackdropBlur
+import io.github.bonfiglioalessio.openlauncher.ui.components.WallpaperBlurEffect
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -1072,6 +1074,14 @@ fun HomeScreen(
                     else Modifier
                 ),
         ) {
+        val folderBlurState = animateFloatAsState(
+            targetValue = if (modals.openFolderId != null) 1f else 0f,
+            animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
+            label = "folderBlur",
+        )
+        WallpaperBlurEffect(active = modals.openFolderId != null)
+        var drawerScrollEntry by remember { mutableStateOf<RailEntry?>(null) }
+        Box(modifier = Modifier.fillMaxSize().folderBackdropBlur(folderBlurState)) {
         // 1. Immersive Wallpaper-First Home Layer
         AreaTextScale(homePrefs.homeTextScale) {
         Box(
@@ -1650,43 +1660,6 @@ fun HomeScreen(
                         .padding(vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (showQuickButton) {
-                        val tapAction = homePrefs.resolvedQuickButtonTap
-                        val swipeUpAction = homePrefs.resolvedQuickButtonSwipeUp
-                        val longPressAction = homePrefs.resolvedQuickButtonLongPress
-                        val resolvedTapApp = remember(tapAction, allApps) {
-                            (tapAction as? QuickButtonAction.LaunchApp)?.let { target ->
-                                allApps.firstOrNull { it.appKey == target.appKey }
-                            }
-                        }
-                        val resolvedSwipeUpApp = remember(swipeUpAction, allApps) {
-                            (swipeUpAction as? QuickButtonAction.LaunchApp)?.let { target ->
-                                allApps.firstOrNull { it.appKey == target.appKey }
-                            }
-                        }
-                        val resolvedLongPressApp = remember(longPressAction, allApps) {
-                            (longPressAction as? QuickButtonAction.LaunchApp)?.let { target ->
-                                allApps.firstOrNull { it.appKey == target.appKey }
-                            }
-                        }
-                        QuickActionButton(
-                            tapAction = tapAction,
-                            swipeUpAction = swipeUpAction,
-                            longPressAction = longPressAction,
-                            resolvedTapApp = resolvedTapApp,
-                            resolvedSwipeUpApp = resolvedSwipeUpApp,
-                            resolvedLongPressApp = resolvedLongPressApp,
-                            hubNotificationCount = hubNotifications.size,
-                            isTorchOn = isTorchOn,
-                            onTap = { runGestureAction(tapAction) },
-                            onSwipeUp = { runGestureAction(swipeUpAction) },
-                            onLongClick = { runGestureAction(longPressAction) },
-                            modifier = Modifier
-                                .align(if (homePrefs.leftHandMode) Alignment.Start else Alignment.End)
-                                .padding(horizontal = 64.dp),
-                        )
-                    }
-
                     if (showChipsAtBottom) {
                         renderQuickChipsRow(PaddingValues(horizontal = 24.dp))
                     }
@@ -1744,6 +1717,43 @@ fun HomeScreen(
                         }
                         BottomBarMode.NONE -> Unit
                     }
+
+                    if (showQuickButton) {
+                        val tapAction = homePrefs.resolvedQuickButtonTap
+                        val swipeUpAction = homePrefs.resolvedQuickButtonSwipeUp
+                        val longPressAction = homePrefs.resolvedQuickButtonLongPress
+                        val resolvedTapApp = remember(tapAction, allApps) {
+                            (tapAction as? QuickButtonAction.LaunchApp)?.let { target ->
+                                allApps.firstOrNull { it.appKey == target.appKey }
+                            }
+                        }
+                        val resolvedSwipeUpApp = remember(swipeUpAction, allApps) {
+                            (swipeUpAction as? QuickButtonAction.LaunchApp)?.let { target ->
+                                allApps.firstOrNull { it.appKey == target.appKey }
+                            }
+                        }
+                        val resolvedLongPressApp = remember(longPressAction, allApps) {
+                            (longPressAction as? QuickButtonAction.LaunchApp)?.let { target ->
+                                allApps.firstOrNull { it.appKey == target.appKey }
+                            }
+                        }
+                        QuickActionButton(
+                            tapAction = tapAction,
+                            swipeUpAction = swipeUpAction,
+                            longPressAction = longPressAction,
+                            resolvedTapApp = resolvedTapApp,
+                            resolvedSwipeUpApp = resolvedSwipeUpApp,
+                            resolvedLongPressApp = resolvedLongPressApp,
+                            hubNotificationCount = hubNotifications.size,
+                            isTorchOn = isTorchOn,
+                            onTap = { runGestureAction(tapAction) },
+                            onSwipeUp = { runGestureAction(swipeUpAction) },
+                            onLongClick = { runGestureAction(longPressAction) },
+                            modifier = Modifier
+                                .align(if (homePrefs.leftHandMode) Alignment.Start else Alignment.End)
+                                .padding(horizontal = 20.dp),
+                        )
+                    }
                 }
             }
         }
@@ -1795,6 +1805,7 @@ fun HomeScreen(
                         onNavigateToSettings()
                     },
                     onReturnHome = { viewModel.returnHome() },
+                    onScrollSectionChange = { drawerScrollEntry = it },
                     onOpenSearch = { viewModel.openSearch() },
                     onSetPrivateSpaceLocked = { locked -> viewModel.setPrivateSpaceLocked(locked) },
                     onOpenPrivateSpaceSettings = {
@@ -1814,6 +1825,12 @@ fun HomeScreen(
             uiMode !is HomeUiMode.Timeline &&
             uiMode !is HomeUiMode.NotificationHub
         ) {
+            // Keeps the edge touch strip off the Quick button in the corner.
+            val quickButtonInset = if (homePrefs.showQuickButton && uiMode is HomeUiMode.Home) {
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 78.dp
+            } else {
+                0.dp
+            }
             val isScrubbing = uiMode is HomeUiMode.AlphabetScrubbing
             val isAlphabetBrowse = uiMode is HomeUiMode.AlphabetBrowse
             val activeEntry = (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry
@@ -1854,6 +1871,8 @@ fun HomeScreen(
                     currentEntry = currentRailEntry,
                     onAccessibilitySelect = { viewModel.jumpToRailEntry(it) },
                     edgeSizeDp = homePrefs.alphabetEdgeSizeDp,
+                    bottomTouchInset = quickButtonInset,
+                    scrollEntry = { drawerScrollEntry },
                     modifier = Modifier
                         .align(if (homePrefs.leftHandMode) Alignment.CenterStart else Alignment.CenterEnd),
                 )
@@ -1886,6 +1905,8 @@ fun HomeScreen(
                     exposeSemantics = railVisibility.activeSide == RailSide.LEFT,
                     onAccessibilitySelect = { viewModel.jumpToRailEntry(it) },
                     edgeSizeDp = homePrefs.alphabetEdgeSizeDp,
+                    bottomTouchInset = if (homePrefs.leftHandMode) quickButtonInset else 0.dp,
+                    scrollEntry = { drawerScrollEntry },
                     scrubVisualState = if (shareScrubVisuals) dualScrubVisualState else null,
                     ownsRestingAnimation = !shareScrubVisuals || railVisibility.activeSide == RailSide.LEFT,
                     partnerRailVisible = shareScrubVisuals && (railVisibility.leftVisible || railVisibility.rightVisible),
@@ -1919,6 +1940,8 @@ fun HomeScreen(
                     exposeSemantics = railVisibility.activeSide == RailSide.RIGHT,
                     onAccessibilitySelect = { viewModel.jumpToRailEntry(it) },
                     edgeSizeDp = homePrefs.alphabetEdgeSizeDp,
+                    bottomTouchInset = if (homePrefs.leftHandMode) 0.dp else quickButtonInset,
+                    scrollEntry = { drawerScrollEntry },
                     scrubVisualState = if (shareScrubVisuals) dualScrubVisualState else null,
                     ownsRestingAnimation = !shareScrubVisuals || railVisibility.activeSide == RailSide.RIGHT,
                     partnerRailVisible = shareScrubVisuals && (railVisibility.leftVisible || railVisibility.rightVisible),
@@ -2035,6 +2058,8 @@ fun HomeScreen(
                     onStartReply = startNotificationReply,
                 )
             }
+        }
+
         }
 
         HomeModalsHost(

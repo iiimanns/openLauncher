@@ -115,65 +115,12 @@ fun FolderPreviewIcon(
             )
             return@Box
         }
-        val previewItems: List<Any> = remember(apps, shortcuts) {
-            buildList(4) {
-                for (app in apps) {
-                    if (size >= 4) break
-                    add(app)
-                }
-                for (sc in shortcuts) {
-                    if (size >= 4) break
-                    add(sc)
-                }
-            }
-        }
-        if (previewItems.isEmpty()) {
-            Icon(
-                painter = painterResource(R.drawable.ic_folder),
-                contentDescription = null,
-                tint = LocalOverlayText.current.text.copy(alpha = 0.72f),
-                modifier = Modifier.size(boxSize * 0.52f),
-            )
-        } else {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                for (rowIdx in 0 until 2) {
-                    val first = previewItems.getOrNull(rowIdx * 2)
-                    val second = previewItems.getOrNull(rowIdx * 2 + 1)
-                    if (first != null || second != null) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            MiniFolderSlot(first, iconSize)
-                            MiniFolderSlot(second, iconSize)
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.size(iconSize))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MiniFolderSlot(
-    item: Any?,
-    iconSize: Dp,
-) {
-    when (item) {
-        is AppInfo -> AppIcon(app = item, size = iconSize)
-        is HomeEntry.Shortcut -> ShortcutIcon(
-            app = item.app,
-            shortcutId = item.shortcut.shortcutId,
-            size = iconSize,
-            showAppBadge = false,
-            customIcon = item.shortcut.customIcon,
+        Icon(
+            painter = painterResource(R.drawable.ic_folder),
+            contentDescription = null,
+            tint = LocalOverlayText.current.text.copy(alpha = 0.9f),
+            modifier = Modifier.size(boxSize * 0.62f),
         )
-        else -> Spacer(modifier = Modifier.size(iconSize))
     }
 }
 

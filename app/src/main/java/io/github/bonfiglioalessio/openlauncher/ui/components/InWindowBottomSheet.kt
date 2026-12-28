@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.components
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -60,7 +61,8 @@ import kotlinx.coroutines.launch
 
 private val EnterEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 private val ExitEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
-private const val ENTER_MS = 300
+private val PopupEnterEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+private const val ENTER_MS = 340
 private const val EXIT_MS = 200
 private const val SETTLE_MS = 180
 private const val DISMISS_FRACTION = 0.25f
@@ -84,6 +86,8 @@ private const val DISMISS_VELOCITY = 1_400f
 fun <T : Any> BoxScope.InWindowBottomSheet(
     item: T?,
     onDismiss: () -> Unit,
+    containerAlpha: Float = 1f,
+    scrimAlpha: Float = 0.50f,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val visible = item != null
@@ -101,7 +105,10 @@ fun <T : Any> BoxScope.InWindowBottomSheet(
         if (visible) {
             mounted = true
             dragOffset.floatValue = 0f
-            progress.animateTo(1f, tween(ENTER_MS, easing = EnterEasing))
+            // Let the content compose and lay out first, so that work does not eat the animation.
+            withFrameNanos { }
+            withFrameNanos { }
+            progress.animateTo(1f, tween(ENTER_MS, easing = PopupEnterEasing))
         } else {
             progress.animateTo(0f, tween(EXIT_MS, easing = ExitEasing))
             mounted = false
@@ -171,7 +178,7 @@ fun <T : Any> BoxScope.InWindowBottomSheet(
         modifier = Modifier
             .matchParentSize()
             .graphicsLayer { alpha = progress.value }
-            .background(Color.Black.copy(alpha = 0.50f))
+            .background(Color.Black.copy(alpha = scrimAlpha))
             .pointerInput(Unit) { detectTapGestures { currentOnDismiss() } }
             .semantics {
                 contentDescription = closeLabel
@@ -189,7 +196,7 @@ fun <T : Any> BoxScope.InWindowBottomSheet(
                 translationY = size.height * (1f - progress.value) + dragOffset.floatValue
             }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(colors.container)
+            .background(colors.container.copy(alpha = containerAlpha))
             .nestedScroll(nestedScroll)
             .draggable(
                 state = dragState,
@@ -244,6 +251,8 @@ fun <T : Any> BoxScope.InWindowBottomSheet(
 fun <T : Any> BoxScope.InWindowPopup(
     item: T?,
     onDismiss: () -> Unit,
+    containerAlpha: Float = 1f,
+    scrimAlpha: Float = 0.50f,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val visible = item != null
@@ -256,7 +265,9 @@ fun <T : Any> BoxScope.InWindowPopup(
     LaunchedEffect(visible) {
         if (visible) {
             mounted = true
-            progress.animateTo(1f, tween(ENTER_MS, easing = EnterEasing))
+            withFrameNanos { }
+            withFrameNanos { }
+            progress.animateTo(1f, tween(ENTER_MS, easing = PopupEnterEasing))
         } else {
             progress.animateTo(0f, tween(EXIT_MS, easing = ExitEasing))
             mounted = false
@@ -278,7 +289,7 @@ fun <T : Any> BoxScope.InWindowPopup(
         modifier = Modifier
             .matchParentSize()
             .graphicsLayer { alpha = progress.value }
-            .background(Color.Black.copy(alpha = 0.50f))
+            .background(Color.Black.copy(alpha = scrimAlpha))
             .pointerInput(Unit) { detectTapGestures { currentOnDismiss() } }
             .semantics {
                 contentDescription = closeLabel
@@ -297,13 +308,13 @@ fun <T : Any> BoxScope.InWindowPopup(
             .graphicsLayer {
                 val p = progress.value
                 alpha = p
-                val scale = 0.92f + 0.08f * p
+                val scale = 0.80f + 0.20f * p
                 scaleX = scale
                 scaleY = scale
-                translationY = (1f - p) * 24f
+                translationY = (1f - p) * 32.dp.toPx()
             }
             .clip(popupShape)
-            .background(colors.container)
+            .background(colors.container.copy(alpha = containerAlpha))
             .border(1.dp, colors.ink.copy(alpha = 0.10f), popupShape)
             .pointerInput(Unit) { detectTapGestures { } },
         horizontalAlignment = Alignment.CenterHorizontally,

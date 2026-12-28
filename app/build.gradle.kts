@@ -28,6 +28,8 @@ android {
         targetSdk = 36
         versionCode = 34
         versionName = "1.7.0"
+        // Personal build: installs next to the official app.
+        applicationIdSuffix = ".mine"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,6 +47,13 @@ android {
     }
 
     signingConfigs {
+        // A fixed key, so each new personal build installs over the previous one.
+        getByName("debug") {
+            storeFile = rootProject.file("personal.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             if (keystorePropertiesFile.exists()) {
                 keyAlias = keystoreProperties["keyAlias"] as String

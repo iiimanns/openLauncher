@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import io.github.bonfiglioalessio.openlauncher.ui.components.rememberFolderGlass
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -378,14 +379,19 @@ internal fun BoxScope.HomeModalsHost(
             )
         }
     }
+    val folderGlass = rememberFolderGlass(activePopupFolder != null)
     InWindowBottomSheet(
         item = if (!isPopupFolderStyle) activePopupFolder else null,
         onDismiss = { modals.openFolderId = null },
+        containerAlpha = folderGlass.containerAlpha,
+        scrimAlpha = folderGlass.scrimAlpha,
         content = { folderPopupBody(it) },
     )
     InWindowPopup(
         item = if (isPopupFolderStyle) activePopupFolder else null,
         onDismiss = { modals.openFolderId = null },
+        containerAlpha = folderGlass.containerAlpha,
+        scrimAlpha = folderGlass.scrimAlpha,
         content = { folderPopupBody(it) },
     )
 

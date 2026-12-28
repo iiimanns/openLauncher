@@ -1,5 +1,7 @@
 package io.github.bonfiglioalessio.openlauncher.ui.components
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.Dp
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Spring
@@ -366,6 +368,10 @@ fun NiagaraWaveRail(
     ownsRestingAnimation: Boolean = true,
     /** True when the partner rail (sharing these visuals) is already on screen. */
     partnerRailVisible: Boolean = false,
+    /** Space at the bottom of the edge strip that does not take touches. */
+    bottomTouchInset: Dp = 0.dp,
+    /** Section to point at while the app list is being scrolled. */
+    scrollEntry: () -> RailEntry? = { null },
 ) {
     val density = LocalDensity.current
     val view = LocalView.current
@@ -649,27 +655,19 @@ fun NiagaraWaveRail(
         Box(
             modifier = Modifier
                 .fillMaxHeight()
+                .padding(bottom = bottomTouchInset)
                 .width(hitWidth)
                 .then(exclusionModifier)
                 .pointerInput(entries, leftHandMode) {
                     if (entries.isEmpty()) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val totalH = size.height.toFloat().coerceAtLeast(1f)
+                        val totalH = containerHeightPx.toFloat().coerceAtLeast(1f)
                         val totalW = size.width.toFloat().coerceAtLeast(1f)
                         val railH = resolveRailHeightPx()
-                        val maxTop = resolveMaxTopPx(totalH, railH)
                         val defaultTop = resolveRestingRailTop(totalH, railH)
-                        val curTop = if (railTopState.floatValue.isNaN()) defaultTop else railTopState.floatValue
-
-                        val initialTop = computeInitialRailTop(
-                            downY = down.position.y,
-                            currentRailTop = curTop,
-                            isAlreadyVisible = currentIsVisible || currentPartnerRailVisible,
-                            railHeightPx = railH,
-                            minTopPx = minRailTopPx,
-                            maxTopPx = maxTop,
-                        )
+                        // The rail stays at its resting position instead of following the finger.
+                        val initialTop = defaultTop
                         val startIndex = railIndexForY(down.position.y - initialTop, railH, entries.size)
                         if (startIndex < 0) return@awaitEachGesture
 
@@ -714,15 +712,7 @@ fun NiagaraWaveRail(
                                     val dy = abs(change.position.y - down.position.y)
                                     if (dx >= dragStartSlopPx || dy >= dragStartSlopPx) {
                                         val curRailH = resolveRailHeightPx()
-                                        val curMaxTop = resolveMaxTopPx(size.height.toFloat().coerceAtLeast(1f), curRailH)
-                                        val movedTop = computeDraggedRailTop(
-                                            fingerY = change.position.y,
-                                            currentRailTop = initialTop,
-                                            railHeightPx = curRailH,
-                                            count = entries.size,
-                                            minTopPx = minRailTopPx,
-                                            maxTopPx = curMaxTop,
-                                        )
+                                        val movedTop = initialTop
                                         val movedIdx = railIndexForY(change.position.y - movedTop, curRailH, entries.size)
                                             .coerceIn(0, entries.size - 1)
                                         beginScrub(change.position.x, change.position.y, movedTop, movedIdx)
@@ -733,14 +723,9 @@ fun NiagaraWaveRail(
 
                                 change.consume()
                                 val curRailH = resolveRailHeightPx()
-                                val curMaxTop = resolveMaxTopPx(size.height.toFloat().coerceAtLeast(1f), curRailH)
-                                val newTop = computeDraggedRailTop(
-                                    fingerY = change.position.y,
-                                    currentRailTop = railTopState.floatValue,
-                                    railHeightPx = curRailH,
-                                    count = entries.size,
-                                    minTopPx = minRailTopPx,
-                                    maxTopPx = curMaxTop,
+                                val newTop = resolveRestingRailTop(
+                                    containerHeightPx.toFloat().coerceAtLeast(1f),
+                                    curRailH,
                                 )
                                 railTopState.floatValue = newTop
                                 fingerYState.floatValue = change.position.y
@@ -860,15 +845,31 @@ fun NiagaraWaveRail(
             }
         }
 
-        val currentActiveEntry = activeEntry
+        val scrolledTo = if (isVisible && !isScrubbing) scrollEntry() else null
+        var lastScrolledTo by remember { mutableStateOf<RailEntry?>(null) }
+        if (scrolledTo != null) lastScrolledTo = scrolledTo
+        val scrollBubbleAlpha = animateFloatAsState(
+            targetValue = if (scrolledTo != null) 1f else 0f,
+            animationSpec = tween(durationMillis = 150),
+            label = "scrollBubbleAlpha",
+        )
+        val currentActiveEntry = activeEntry ?: lastScrolledTo
         Box(
             modifier = Modifier
                 .size(metrics.bubbleOuterSizeDp.dp)
                 .graphicsLayer {
                     val progress = waveProgressState.value
-                    val entry = currentActiveEntry
-                    if (entry == null || progress <= 0.01f) {
-                        alpha = 0f
+                    if (activeEntry == null || progress <= 0.01f) {
+                        // Not scrubbing: show the bubble next to the letter being scrolled through.
+                        val index = lastScrolledTo?.let { entries.indexOf(it) } ?: -1
+                        if (index < 0) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        val slot = resolveRailHeightPx() / entries.size
+                        translationX = (if (leftHandMode) 1f else -1f) * badgeGapPx
+                        translationY = resolveEffectiveRailTop() + (index + 0.5f) * slot - badgeHalfPx
+                        alpha = scrollBubbleAlpha.value
                         return@graphicsLayer
                     }
                     val railH = resolveRailHeightPx()
