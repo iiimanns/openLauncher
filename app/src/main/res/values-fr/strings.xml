@@ -625,4 +625,7 @@
     <string name="search_clock_unit_hours">h,hr,hrs,heure,heures</string>
     <string name="search_clock_unit_minutes">m,min,mins,minute,minutes</string>
     <string name="search_clock_unit_seconds">s,sec,secs,seconde,secondes</string>
+    <string name="add_to_dock">Ajouter au dock</string>
+    <string name="remove_from_dock">Retirer du dock</string>
+    <string name="dock_full">Le dock est plein (3 applis maximum)</string>
 </resources>

@@ -1,5 +1,7 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
+import io.github.bonfiglioalessio.openlauncher.ui.components.FavoriteDock
 import io.github.bonfiglioalessio.openlauncher.ui.components.folderBackdropBlur
 import io.github.bonfiglioalessio.openlauncher.ui.components.WallpaperBlurEffect
 import android.app.Activity
@@ -1199,7 +1201,14 @@ fun HomeScreen(
                 mediaState != null &&
                 currentMediaKey != dismissedMediaKey
             val showQuickButton = homePrefs.showQuickButton
-            val hasBottomDock = showQuickButton || showMedia || showChipsAtBottom || showBottomBar
+            DockStore.load(context)
+            val dockKeys = DockStore.appKeys
+            val dockApps = remember(dockKeys, allApps) {
+                dockKeys.mapNotNull { key ->
+                    allApps.firstOrNull { it.appKey == key && !it.isPrivateSpace && !it.isProfilePaused }
+                }
+            }
+            val hasBottomDock = showQuickButton || dockApps.isNotEmpty() || showMedia || showChipsAtBottom || showBottomBar
             var bottomDockHeightPx by remember { mutableIntStateOf(0) }
             LaunchedEffect(hasBottomDock) {
                 if (!hasBottomDock) bottomDockHeightPx = 0
@@ -1718,7 +1727,8 @@ fun HomeScreen(
                         BottomBarMode.NONE -> Unit
                     }
 
-                    if (showQuickButton) {
+                    if (showQuickButton || dockApps.isNotEmpty()) {
+                    val quickButton: @Composable () -> Unit = {
                         val tapAction = homePrefs.resolvedQuickButtonTap
                         val swipeUpAction = homePrefs.resolvedQuickButtonSwipeUp
                         val longPressAction = homePrefs.resolvedQuickButtonLongPress
@@ -1749,10 +1759,35 @@ fun HomeScreen(
                             onTap = { runGestureAction(tapAction) },
                             onSwipeUp = { runGestureAction(swipeUpAction) },
                             onLongClick = { runGestureAction(longPressAction) },
-                            modifier = Modifier
-                                .align(if (homePrefs.leftHandMode) Alignment.Start else Alignment.End)
-                                .padding(horizontal = 20.dp),
                         )
+                    }
+                        val favoriteDock: @Composable () -> Unit = {
+                            FavoriteDock(
+                                apps = dockApps,
+                                onClick = { launchApp(it, false) },
+                                onLongClick = {
+                                    modals.modalFolderContextId = null
+                                    modals.modalApp = it
+                                },
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Left-hand mode mirrors the two sides.
+                            if (homePrefs.leftHandMode) {
+                                if (showQuickButton) quickButton()
+                                Spacer(modifier = Modifier.weight(1f))
+                                favoriteDock()
+                            } else {
+                                favoriteDock()
+                                Spacer(modifier = Modifier.weight(1f))
+                                if (showQuickButton) quickButton()
+                            }
+                        }
                     }
                 }
             }
@@ -1826,7 +1861,7 @@ fun HomeScreen(
             uiMode !is HomeUiMode.NotificationHub
         ) {
             // Keeps the edge touch strip off the Quick button in the corner.
-            val quickButtonInset = if (homePrefs.showQuickButton && uiMode is HomeUiMode.Home) {
+            val quickButtonInset = if ((homePrefs.showQuickButton || DockStore.appKeys.isNotEmpty()) && uiMode is HomeUiMode.Home) {
                 WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 78.dp
             } else {
                 0.dp
@@ -1905,7 +1940,7 @@ fun HomeScreen(
                     exposeSemantics = railVisibility.activeSide == RailSide.LEFT,
                     onAccessibilitySelect = { viewModel.jumpToRailEntry(it) },
                     edgeSizeDp = homePrefs.alphabetEdgeSizeDp,
-                    bottomTouchInset = if (homePrefs.leftHandMode) quickButtonInset else 0.dp,
+                    bottomTouchInset = quickButtonInset,
                     scrollEntry = { drawerScrollEntry },
                     scrubVisualState = if (shareScrubVisuals) dualScrubVisualState else null,
                     ownsRestingAnimation = !shareScrubVisuals || railVisibility.activeSide == RailSide.LEFT,
@@ -1940,7 +1975,7 @@ fun HomeScreen(
                     exposeSemantics = railVisibility.activeSide == RailSide.RIGHT,
                     onAccessibilitySelect = { viewModel.jumpToRailEntry(it) },
                     edgeSizeDp = homePrefs.alphabetEdgeSizeDp,
-                    bottomTouchInset = if (homePrefs.leftHandMode) 0.dp else quickButtonInset,
+                    bottomTouchInset = quickButtonInset,
                     scrollEntry = { drawerScrollEntry },
                     scrubVisualState = if (shareScrubVisuals) dualScrubVisualState else null,
                     ownsRestingAnimation = !shareScrubVisuals || railVisibility.activeSide == RailSide.RIGHT,

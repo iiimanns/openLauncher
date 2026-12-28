@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.components
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -185,6 +186,19 @@ fun AppActionModal(
                     ),
                     onClick = {
                         onToggleFavorite()
+                        onDismiss()
+                    },
+                )
+                DockStore.load(context)
+                val inDock = app.appKey in DockStore.appKeys
+                val dockFull = stringResource(R.string.dock_full)
+                ModalActionRow(
+                    iconRes = if (inDock) R.drawable.ic_close else R.drawable.ic_add,
+                    label = stringResource(if (inDock) R.string.remove_from_dock else R.string.add_to_dock),
+                    onClick = {
+                        if (!DockStore.toggle(context, app.appKey)) {
+                            Toast.makeText(context, dockFull, Toast.LENGTH_SHORT).show()
+                        }
                         onDismiss()
                     },
                 )
