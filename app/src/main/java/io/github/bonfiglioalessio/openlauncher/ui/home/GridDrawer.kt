@@ -8,6 +8,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -62,6 +70,8 @@ import io.github.bonfiglioalessio.openlauncher.data.model.RailEntry
 import io.github.bonfiglioalessio.openlauncher.data.model.aggregateFolderNotifications
 import io.github.bonfiglioalessio.openlauncher.data.notification.AppNotificationPreview
 import io.github.bonfiglioalessio.openlauncher.ui.components.AppIcon
+import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
+import io.github.bonfiglioalessio.openlauncher.ui.components.DrawerFrameStyle
 import io.github.bonfiglioalessio.openlauncher.ui.components.FolderPreviewIcon
 import io.github.bonfiglioalessio.openlauncher.ui.components.ShortcutIcon
 import io.github.bonfiglioalessio.openlauncher.ui.components.LocalInvertOutlineIcons
@@ -70,10 +80,10 @@ import io.github.bonfiglioalessio.openlauncher.ui.theme.WallpaperOverlayText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
-private val GridIconSize = 48.dp
 private const val GRID_COLUMNS = 4
 
 /** Vertical, black-and-white app grid with a search pill; the alphabet rail still jumps around in it. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GridDrawer(
     mode: HomeUiMode,
@@ -184,7 +194,7 @@ fun GridDrawer(
         }
     }
 
-    val (startPad, endPad) = listInsets(leftHandMode)
+    val (startPad, endPad) = listInsets(leftHandMode, railVisible = false)
     CompositionLocalProvider(
         LocalOverlayText provides WallpaperOverlayText,
         LocalInvertOutlineIcons provides false,
@@ -194,7 +204,12 @@ fun GridDrawer(
                 .fillMaxSize()
                 // The dim grows with the blur, so the setting still works where blur is unsupported.
                 .background(Color.Black.copy(alpha = 0.25f + 0.35f * blurPercent / 100f))
-                .statusBarsPadding(),
+                .windowInsetsPadding(
+                    WindowInsets.statusBarsIgnoringVisibility
+                        .union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                )
+                .padding(top = 8.dp),
         ) {
             SearchPill(onClick = { if (isActive) onOpenSearch() })
             LazyVerticalGrid(
@@ -238,11 +253,12 @@ fun GridDrawer(
                             ) {
                                 FolderPreviewIcon(
                                     apps = folder.apps,
-                                    boxSize = GridIconSize,
-                                    iconSize = 18.dp,
+                                    boxSize = DockStore.drawerIconDp.dp,
+                                    iconSize = (DockStore.drawerIconDp * 0.375f).dp,
                                     cornerRadius = 14.dp,
                                     customIcon = folder.customIcon,
-                                    iconStyle = folderIconStyle,
+                                    // Inside a frame the folder's own backdrop would double up.
+                                    iconStyle = if (DockStore.drawerFrame != null) FolderIconStyle.BARE else folderIconStyle,
                                     shortcuts = folder.shortcuts,
                                 )
                             }
@@ -326,7 +342,7 @@ private fun AppCell(
         onClick = { onClick(app) },
         onLongClick = { onLongClick(app) },
     ) {
-        AppIcon(app = app, size = GridIconSize)
+        AppIcon(app = app, size = DockStore.drawerIconDp.dp)
     }
 }
 
@@ -345,7 +361,7 @@ private fun ShortcutCell(
         ShortcutIcon(
             app = entry.app,
             shortcutId = entry.shortcut.shortcutId,
-            size = GridIconSize,
+            size = DockStore.drawerIconDp.dp,
             showAppBadge = true,
             customIcon = entry.shortcut.customIcon,
         )
@@ -370,7 +386,7 @@ private fun GridCell(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
-            icon()
+            IconFrame(icon)
             if (badge) {
                 Box(
                     modifier = Modifier
@@ -380,15 +396,51 @@ private fun GridCell(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, shadow = LocalOverlayText.current.shadow),
-            color = LocalOverlayText.current.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (DockStore.drawerLabels) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, shadow = LocalOverlayText.current.shadow),
+                color = LocalOverlayText.current.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun IconFrame(icon: @Composable () -> Unit) {
+    val frame = DockStore.drawerFrame
+    if (frame == null) {
+        icon()
+        return
+    }
+    val style = DockStore.drawerFrameStyle
+    val fill = when (style) {
+        DrawerFrameStyle.SOFT -> Color.White.copy(alpha = 0.14f)
+        DrawerFrameStyle.OUTLINE -> Color.Transparent
+        DrawerFrameStyle.GLASS -> Color.White.copy(alpha = 0.08f)
+        DrawerFrameStyle.BLACK -> Color.Black.copy(alpha = 0.85f)
+    }
+    val border = when (style) {
+        DrawerFrameStyle.SOFT -> Color.Transparent
+        DrawerFrameStyle.OUTLINE -> Color.White.copy(alpha = 0.75f)
+        DrawerFrameStyle.GLASS -> Color.White.copy(alpha = 0.30f)
+        DrawerFrameStyle.BLACK -> Color.White.copy(alpha = 0.10f)
+    }
+    Box(
+        modifier = Modifier
+            // A narrow cell shrinks the width, and the aspect ratio keeps the frame square.
+            .width((DockStore.drawerIconDp + 22).dp)
+            .aspectRatio(1f)
+            .clip(frame.shape)
+            .background(fill)
+            .border(1.dp, border, frame.shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon()
     }
 }

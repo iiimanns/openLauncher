@@ -23,6 +23,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.bonfiglioalessio.openlauncher.R
 import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
+import io.github.bonfiglioalessio.openlauncher.ui.components.DrawerFrameStyle
+import io.github.bonfiglioalessio.openlauncher.ui.components.MAX_DRAWER_ICON_DP
+import io.github.bonfiglioalessio.openlauncher.ui.components.MIN_DRAWER_ICON_DP
 import io.github.bonfiglioalessio.openlauncher.ui.components.FrameShape
 import io.github.bonfiglioalessio.openlauncher.ui.components.MAX_GREETING_LENGTH
 import io.github.bonfiglioalessio.openlauncher.ui.components.SearchPillSize
@@ -186,5 +189,57 @@ internal fun DrawerPersonalSettings() {
             valueRange = 0f..100f,
             steps = 19,
         )
+
+        var iconDp by remember { mutableFloatStateOf(DockStore.drawerIconDp.toFloat()) }
+        SettingsSliderRow(
+            title = stringResource(R.string.drawer_icon_size_title),
+            valueLabel = "${iconDp.roundToInt()} dp",
+            value = iconDp,
+            onValueChange = { iconDp = it },
+            onValueChangeFinished = { DockStore.updateDrawerIconDp(context, iconDp.roundToInt()) },
+            valueRange = MIN_DRAWER_ICON_DP.toFloat()..MAX_DRAWER_ICON_DP.toFloat(),
+            steps = (MAX_DRAWER_ICON_DP - MIN_DRAWER_ICON_DP) / 4 - 1,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.drawer_labels_title),
+            subtitle = stringResource(R.string.drawer_labels_desc),
+            checked = DockStore.drawerLabels,
+            onCheckedChange = { DockStore.updateDrawerLabels(context, it) },
+        )
+
+        var showFrame by remember { mutableStateOf(false) }
+        var showStyle by remember { mutableStateOf(false) }
+        SettingsAction(
+            title = stringResource(R.string.drawer_frame_title),
+            subtitle = DockStore.drawerFrame?.label ?: "None",
+            onClick = { showFrame = true },
+        )
+        if (DockStore.drawerFrame != null) {
+            SettingsAction(
+                title = stringResource(R.string.drawer_frame_style_title),
+                subtitle = DockStore.drawerFrameStyle.label,
+                onClick = { showStyle = true },
+            )
+        }
+        if (showFrame) {
+            ChoiceDialog<FrameShape?>(
+                title = stringResource(R.string.drawer_frame_title),
+                options = listOf<FrameShape?>(null) + FrameShape.entries,
+                selected = DockStore.drawerFrame,
+                label = { it?.label ?: "None" },
+                onSelect = { DockStore.chooseDrawerFrame(context, it) },
+                onDismiss = { showFrame = false },
+            )
+        }
+        if (showStyle) {
+            ChoiceDialog(
+                title = stringResource(R.string.drawer_frame_style_title),
+                options = DrawerFrameStyle.entries,
+                selected = DockStore.drawerFrameStyle,
+                label = { it.label },
+                onSelect = { DockStore.chooseDrawerFrameStyle(context, it) },
+                onDismiss = { showStyle = false },
+            )
+        }
     }
 }

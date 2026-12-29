@@ -1897,7 +1897,9 @@ fun HomeScreen(
         }
 
         // 3. GPU-Driven Wave Alphabet Rail (optionally visible on Home, always touchable on edge)
+        // The open grid drawer has no rail; on Home it stays, as a way in.
         if (!modals.sortFavoritesMode &&
+            !(DockStore.drawerGrid && uiMode is HomeUiMode.AlphabetBrowse) &&
             uiMode !is HomeUiMode.Search &&
             uiMode !is HomeUiMode.RecentInstalls &&
             uiMode !is HomeUiMode.Timeline &&

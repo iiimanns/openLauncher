@@ -634,6 +634,11 @@
     <string name="drawer_grid_desc" translatable="false">Icons in a vertical grid with a search pill on top</string>
     <string name="drawer_blur_title" translatable="false">Drawer background blur</string>
     <string name="drawer_search_hint" translatable="false">Search all apps</string>
+    <string name="drawer_icon_size_title" translatable="false">Icon size</string>
+    <string name="drawer_labels_title" translatable="false">Show app names</string>
+    <string name="drawer_labels_desc" translatable="false">Text under each icon in the grid</string>
+    <string name="drawer_frame_title" translatable="false">Icon frame</string>
+    <string name="drawer_frame_style_title" translatable="false">Frame style</string>
     <string name="greeting_empty" translatable="false">Off</string>
     <string name="greeting_position_title" translatable="false">Text position</string>
     <string name="search_pill_title" translatable="false">Google search beside clock</string>

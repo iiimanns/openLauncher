@@ -27,6 +27,17 @@ import io.github.bonfiglioalessio.openlauncher.ui.theme.HomeTextColor
 const val MAX_DOCK_APPS = 3
 const val MAX_GREETING_LENGTH = 24
 
+/** How an icon frame in the grid drawer is painted. */
+enum class DrawerFrameStyle(val label: String) {
+    SOFT("Soft"),
+    OUTLINE("Outline"),
+    GLASS("Glass"),
+    BLACK("Black"),
+}
+
+const val MIN_DRAWER_ICON_DP = 36
+const val MAX_DRAWER_ICON_DP = 64
+
 /** Length of the Google search pill beside the clock. */
 enum class SearchPillSize(val label: String, val widthDp: Int) {
     OFF("Off", 0),
@@ -90,6 +101,40 @@ object DockStore {
         prefs(context).edit().putInt("drawer_blur", drawerBlurPercent).apply()
     }
 
+    var drawerIconDp by mutableStateOf(48)
+        private set
+    var drawerLabels by mutableStateOf(true)
+        private set
+    /** Null draws the icons without a frame. */
+    var drawerFrame by mutableStateOf<FrameShape?>(null)
+        private set
+    var drawerFrameStyle by mutableStateOf(DrawerFrameStyle.SOFT)
+        private set
+
+    fun updateDrawerIconDp(context: Context, dp: Int) {
+        load(context)
+        drawerIconDp = dp.coerceIn(MIN_DRAWER_ICON_DP, MAX_DRAWER_ICON_DP)
+        prefs(context).edit().putInt("drawer_icon_dp", drawerIconDp).apply()
+    }
+
+    fun updateDrawerLabels(context: Context, show: Boolean) {
+        load(context)
+        drawerLabels = show
+        prefs(context).edit().putBoolean("drawer_labels", show).apply()
+    }
+
+    fun chooseDrawerFrame(context: Context, value: FrameShape?) {
+        load(context)
+        drawerFrame = value
+        prefs(context).edit().putString("drawer_frame", value?.name).apply()
+    }
+
+    fun chooseDrawerFrameStyle(context: Context, value: DrawerFrameStyle) {
+        load(context)
+        drawerFrameStyle = value
+        prefs(context).edit().putString("drawer_frame_style", value.name).apply()
+    }
+
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun chooseFrameShape(context: Context, value: FrameShape) {
@@ -112,6 +157,12 @@ object DockStore {
         greeting = prefs(context).getString("greeting", null).orEmpty()
         drawerGrid = prefs(context).getBoolean("drawer_grid", false)
         drawerBlurPercent = prefs(context).getInt("drawer_blur", 60)
+        drawerIconDp = prefs(context).getInt("drawer_icon_dp", 48)
+        drawerLabels = prefs(context).getBoolean("drawer_labels", true)
+        val savedDrawerFrame = prefs(context).getString("drawer_frame", null)
+        drawerFrame = FrameShape.entries.firstOrNull { it.name == savedDrawerFrame }
+        val savedFrameStyle = prefs(context).getString("drawer_frame_style", null)
+        drawerFrameStyle = DrawerFrameStyle.entries.firstOrNull { it.name == savedFrameStyle } ?: DrawerFrameStyle.SOFT
         greetingAtStart = prefs(context).getBoolean("greeting_at_start", false)
         val savedPill = prefs(context).getString("search_pill", null)
         searchPill = SearchPillSize.entries.firstOrNull { it.name == savedPill } ?: SearchPillSize.MEDIUM
