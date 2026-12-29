@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenLauncher</string>
+    <string name="app_name">Sancher</string>
     <!-- Non-UI marker: lists French in the in-app language picker. -->
     <bool name="language_supported">true</bool>
     <string name="search_placeholder">Rechercher des applications</string>
@@ -197,7 +197,7 @@
     <string name="settings_refresh_apps_desc">Recharger les applications installées et vider le cache des icônes</string>
     <string name="toast_apps_refreshed">%1$d applications actualisées</string>
     <string name="settings_default_launcher">Définir comme lanceur par défaut</string>
-    <string name="settings_default_launcher_desc">Choisir OpenLauncher comme écran d\'accueil du système</string>
+    <string name="settings_default_launcher_desc">Choisir Sancher comme écran d\'accueil du système</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Celle du système</string>
     <string name="settings_language_system_desc">Suivre la langue de l\'appareil</string>
@@ -255,9 +255,9 @@
     <string name="settings_double_tap_lock_desc">Appuyez deux fois sur une zone vide de l\'accueil pour éteindre l\'écran</string>
     <string name="settings_enable_accessibility">Activer le service d\'accessibilité</string>
     <string name="settings_enable_accessibility_desc">Sert uniquement à verrouiller l\'écran au double appui (ne lit aucune donnée de l\'écran)</string>
-    <string name="accessibility_lock_screen_desc">Sert exclusivement à verrouiller l\'écran quand vous appuyez deux fois sur une zone vide de l\'accueil. OpenLauncher ne lit jamais le contenu de l\'écran ni vos saisies.</string>
+    <string name="accessibility_lock_screen_desc">Sert exclusivement à verrouiller l\'écran quand vous appuyez deux fois sur une zone vide de l\'accueil. Sancher ne lit jamais le contenu de l\'écran ni vos saisies.</string>
     <string name="accessibility_disclosure_title">Utilisation du service d\'accessibilité</string>
-    <string name="accessibility_disclosure_body">OpenLauncher utilise l\'API AccessibilityService d\'Android uniquement pour verrouiller votre écran lorsque vous appuyez deux fois sur une zone vide de l\'accueil (GLOBAL_ACTION_LOCK_SCREEN).\n\nOpenLauncher ne lit ni le contenu de l\'écran, ni vos frappes, ni vos données personnelles, ne collecte ni ne partage aucune information et n\'a pas accès à Internet.</string>
+    <string name="accessibility_disclosure_body">Sancher utilise l\'API AccessibilityService d\'Android uniquement pour verrouiller votre écran lorsque vous appuyez deux fois sur une zone vide de l\'accueil (GLOBAL_ACTION_LOCK_SCREEN).\n\nSancher ne lit ni le contenu de l\'écran, ni vos frappes, ni vos données personnelles, ne collecte ni ne partage aucune information et n\'a pas accès à Internet.</string>
     <string name="accessibility_disclosure_accept">Continuer</string>
     <string name="accessibility_disclosure_decline">Pas maintenant</string>
 
@@ -440,7 +440,7 @@
     <string name="edit_widgets_add">Ajouter un widget</string>
     <string name="edit_widgets_tip_long_press">Appui long sur un widget de l\'accueil pour le personnaliser</string>
     <string name="edit_widgets_monochrome_theme">Thème monochrome</string>
-    <string name="edit_widgets_monochrome_theme_desc">Affiche les widgets de l\'accueil dans le style monochrome sombre d\'OpenLauncher</string>
+    <string name="edit_widgets_monochrome_theme_desc">Affiche les widgets de l\'accueil dans le style monochrome sombre d\'Sancher</string>
     <string name="edit_widgets_corner_radius">Arrondi des angles</string>
     <string name="edit_widgets_corner_radius_auto">Auto</string>
     <string name="edit_widgets_corner_radius_dp_value">%1$d dp</string>
@@ -479,14 +479,14 @@
     <string name="settings_backup_export">Exporter la configuration</string>
     <string name="settings_backup_export_desc">Enregistrer les paramètres, l\'accueil et les dossiers dans un fichier</string>
     <string name="settings_backup_import">Importer une configuration</string>
-    <string name="settings_backup_import_desc">Restaurer un fichier exporté depuis OpenLauncher</string>
+    <string name="settings_backup_import_desc">Restaurer un fichier exporté depuis Sancher</string>
     <string name="backup_export_body">Le fichier contient les paramètres, les applications masquées, les noms et icônes des applications, les favoris et les dossiers. Les widgets, la police d\'horloge importée et l\'historique de recherche ne sont pas inclus.</string>
     <string name="backup_export_include_todos">Inclure les tâches</string>
     <string name="backup_export_choose_file">Choisir un fichier</string>
     <string name="backup_export_done">Configuration exportée</string>
     <string name="backup_export_failed">Impossible d\'enregistrer le fichier</string>
-    <string name="backup_import_invalid">Ce fichier n\'est pas une sauvegarde OpenLauncher</string>
-    <string name="backup_import_newer">Cette sauvegarde vient d\'une version plus récente d\'OpenLauncher. Mettez d\'abord l\'application à jour.</string>
+    <string name="backup_import_invalid">Ce fichier n\'est pas une sauvegarde Sancher</string>
+    <string name="backup_import_newer">Cette sauvegarde vient d\'une version plus récente d\'Sancher. Mettez d\'abord l\'application à jour.</string>
     <string name="backup_import_read_failed">Impossible de lire le fichier</string>
     <string name="backup_restore_title">Remplacer la configuration actuelle ?</string>
     <string name="backup_restore_body">Les paramètres, applications masquées, noms et icônes des applications, favoris et dossiers seront remplacés par ceux du fichier. Les applications non installées sont ignorées et les widgets ne changent pas.</string>
@@ -591,7 +591,7 @@
     <string name="settings_calendar_app">Application de calendrier</string>
     <string name="settings_show_weather">Météo sur l\'accueil</string>
     <string name="settings_show_weather_desc">Afficher la météo locale à côté de l\'horloge depuis Breezy Weather ou une app compatible (hors ligne)</string>
-    <string name="settings_show_weather_waiting">En attente de données météo. Dans Breezy Weather, activez Paramètres -&gt; Widgets et fond d\'écran animé -&gt; Partage de données -&gt; Envoyer les données Gadgetbridge -&gt; OpenLauncher.</string>
+    <string name="settings_show_weather_waiting">En attente de données météo. Dans Breezy Weather, activez Paramètres -&gt; Widgets et fond d\'écran animé -&gt; Partage de données -&gt; Envoyer les données Gadgetbridge -&gt; Sancher.</string>
     <string name="settings_weather_unit">Unité de température</string>
     <string name="weather_unit_auto">Automatique</string>
     <string name="weather_unit_celsius">Celsius (°C)</string>

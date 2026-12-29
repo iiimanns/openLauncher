@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,15 @@ import io.github.bonfiglioalessio.openlauncher.data.model.AppInfo
 import io.github.bonfiglioalessio.openlauncher.ui.theme.HomeTextColor
 
 const val MAX_DOCK_APPS = 3
+const val MAX_GREETING_LENGTH = 24
+
+/** Outline used by the dock frames and the Quick button. */
+enum class FrameShape(val label: String, val shape: Shape) {
+    CIRCLE("Circle / pill", RoundedCornerShape(percent = 50)),
+    ROUNDED("Rounded", RoundedCornerShape(16.dp)),
+    SQUARE("Square", RoundedCornerShape(6.dp)),
+    LEAF("Leaf", RoundedCornerShape(topStart = 24.dp, topEnd = 6.dp, bottomEnd = 24.dp, bottomStart = 6.dp)),
+}
 
 /** The apps pinned to the bottom dock, kept as app keys in their own preferences file. */
 object DockStore {
@@ -33,10 +43,31 @@ object DockStore {
     var appKeys by mutableStateOf(emptyList<String>())
         private set
     private var loaded = false
+    var frameShape by mutableStateOf(FrameShape.ROUNDED)
+        private set
+    var greeting by mutableStateOf("")
+        private set
+
+    private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun chooseFrameShape(context: Context, value: FrameShape) {
+        load(context)
+        frameShape = value
+        prefs(context).edit().putString("frame_shape", value.name).apply()
+    }
+
+    fun updateGreeting(context: Context, value: String) {
+        load(context)
+        greeting = value.replace('\n', ' ').trim().take(MAX_GREETING_LENGTH)
+        prefs(context).edit().putString("greeting", greeting).apply()
+    }
 
     fun load(context: Context) {
         if (loaded) return
         loaded = true
+        val savedShape = prefs(context).getString("frame_shape", null)
+        frameShape = FrameShape.entries.firstOrNull { it.name == savedShape } ?: FrameShape.ROUNDED
+        greeting = prefs(context).getString("greeting", null).orEmpty()
         appKeys = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             .getString(KEY, null)
             ?.split('\n')
@@ -70,7 +101,7 @@ fun FavoriteDock(
     onLongClick: (AppInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = DockStore.frameShape.shape
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         apps.forEach { app ->
             Box(

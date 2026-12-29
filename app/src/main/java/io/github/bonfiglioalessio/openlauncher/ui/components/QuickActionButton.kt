@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -305,7 +304,7 @@ fun QuickActionButton(
         Box(
             modifier = Modifier
                 .size(width = 76.dp, height = 52.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(DockStore.frameShape.shape)
                 .background(
                     when {
                         torchActive -> ButtonActive
@@ -320,7 +319,7 @@ fun QuickActionButton(
                         displayedHubUnread -> Color.White.copy(alpha = 0.55f)
                         else -> HomeTextColor.copy(alpha = 0.22f)
                     },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = DockStore.frameShape.shape,
                 ),
             contentAlignment = Alignment.Center,
         ) {

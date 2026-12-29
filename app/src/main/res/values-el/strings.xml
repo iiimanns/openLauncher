@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenLauncher</string>
+    <string name="app_name">Sancher</string>
     <!-- Non-UI marker: set to true only in translated values-<tag> files. -->
     <bool name="language_supported">true</bool>
     <string name="search_placeholder">Αναζήτηση εφαρμογών</string>
@@ -197,7 +197,7 @@
     <string name="settings_refresh_apps_desc">Επαναφόρτωση εγκατεστημένων εφαρμογών και εκκαθάριση αποθηκευμένων εικονιδίων</string>
     <string name="toast_apps_refreshed">Ανανεώθηκαν %1$d εφαρμογές</string>
     <string name="settings_default_launcher">Ορισμός ως προεπιλεγμένου εκκινητή</string>
-    <string name="settings_default_launcher_desc">Επιλέξτε το OpenLauncher ως αρχική οθόνη συστήματος</string>
+    <string name="settings_default_launcher_desc">Επιλέξτε το Sancher ως αρχική οθόνη συστήματος</string>
     <string name="settings_language">Γλώσσα</string>
     <string name="settings_language_system">Προεπιλογή συστήματος</string>
     <string name="settings_language_system_desc">Ακολουθεί τη γλώσσα της συσκευής</string>
@@ -243,9 +243,9 @@
     <string name="settings_double_tap_lock_desc">Πατήστε δύο φορές σε κενό χώρο στην Αρχική για να κλείσει η οθόνη</string>
     <string name="settings_enable_accessibility">Ενεργοποίηση υπηρεσίας προσβασιμότητας</string>
     <string name="settings_enable_accessibility_desc">Χρησιμοποιείται μόνο για κλείδωμα οθόνης με διπλό πάτημα (δεν διαβάζει κανένα δεδομένο οθόνης)</string>
-    <string name="accessibility_lock_screen_desc">Χρησιμοποιείται αυστηρά για το κλείδωμα της οθόνης όταν πατάτε δύο φορές σε κενό χώρο στην Αρχική. Το OpenLauncher δεν διαβάζει ποτέ περιεχόμενο οθόνης ή καταχωρήσεις.</string>
+    <string name="accessibility_lock_screen_desc">Χρησιμοποιείται αυστηρά για το κλείδωμα της οθόνης όταν πατάτε δύο φορές σε κενό χώρο στην Αρχική. Το Sancher δεν διαβάζει ποτέ περιεχόμενο οθόνης ή καταχωρήσεις.</string>
     <string name="accessibility_disclosure_title">Γνωστοποίηση υπηρεσίας προσβασιμότητας</string>
-    <string name="accessibility_disclosure_body">Το OpenLauncher χρησιμοποιεί το API AccessibilityService του Android αποκλειστικά για να κλειδώνει την οθόνη σας όταν πατάτε δύο φορές σε κενό χώρο στην Αρχική (GLOBAL_ACTION_LOCK_SCREEN).\n\nΤο OpenLauncher δεν διαβάζει περιεχόμενο οθόνης, πληκτρολογήσεις ή προσωπικά δεδομένα, δεν συλλέγει ούτε κοινοποιεί πληροφορίες και δεν έχει πρόσβαση στο διαδίκτυο.</string>
+    <string name="accessibility_disclosure_body">Το Sancher χρησιμοποιεί το API AccessibilityService του Android αποκλειστικά για να κλειδώνει την οθόνη σας όταν πατάτε δύο φορές σε κενό χώρο στην Αρχική (GLOBAL_ACTION_LOCK_SCREEN).\n\nΤο Sancher δεν διαβάζει περιεχόμενο οθόνης, πληκτρολογήσεις ή προσωπικά δεδομένα, δεν συλλέγει ούτε κοινοποιεί πληροφορίες και δεν έχει πρόσβαση στο διαδίκτυο.</string>
     <string name="accessibility_disclosure_accept">Συνέχεια</string>
     <string name="accessibility_disclosure_decline">Όχι τώρα</string>
 
@@ -428,7 +428,7 @@
     <string name="edit_widgets_add">Προσθήκη γραφικού στοιχείου</string>
     <string name="edit_widgets_tip_long_press">Πατήστε παρατεταμένα οποιοδήποτε γραφικό στοιχείο στην Αρχική για προσαρμογή</string>
     <string name="edit_widgets_monochrome_theme">Μονόχρωμο θέμα</string>
-    <string name="edit_widgets_monochrome_theme_desc">Αποδίδει τα γραφικά στοιχεία της Αρχικής στο σκούρο μονόχρωμο στυλ του OpenLauncher</string>
+    <string name="edit_widgets_monochrome_theme_desc">Αποδίδει τα γραφικά στοιχεία της Αρχικής στο σκούρο μονόχρωμο στυλ του Sancher</string>
     <string name="edit_widgets_corner_radius">Ακτίνα γωνιών</string>
     <string name="edit_widgets_corner_radius_auto">Αυτόματο</string>
     <string name="edit_widgets_corner_radius_dp_value">%1$d dp</string>
@@ -467,14 +467,14 @@
     <string name="settings_backup_export">Εξαγωγή ρύθμισης</string>
     <string name="settings_backup_export_desc">Αποθήκευση ρυθμίσεων, Αρχικής και φακέλων σε αρχείο</string>
     <string name="settings_backup_import">Εισαγωγή ρύθμισης</string>
-    <string name="settings_backup_import_desc">Επαναφορά αρχείου που εξήχθη από το OpenLauncher</string>
+    <string name="settings_backup_import_desc">Επαναφορά αρχείου που εξήχθη από το Sancher</string>
     <string name="backup_export_body">Το αρχείο περιλαμβάνει τις ρυθμίσεις, τις κρυφές εφαρμογές, τα ονόματα και τα εικονίδια εφαρμογών, τα αγαπημένα και τους φακέλους. Τα γραφικά στοιχεία, η εισαγμένη γραμματοσειρά ρολογιού και το ιστορικό αναζήτησης δεν περιλαμβάνονται.</string>
     <string name="backup_export_include_todos">Συμπερίληψη εκκρεμοτήτων</string>
     <string name="backup_export_choose_file">Επιλογή αρχείου</string>
     <string name="backup_export_done">Η ρύθμιση εξήχθη</string>
     <string name="backup_export_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου</string>
-    <string name="backup_import_invalid">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του OpenLauncher</string>
-    <string name="backup_import_newer">Αυτό το αντίγραφο ασφαλείας προέρχεται από νεότερη έκδοση του OpenLauncher. Ενημερώστε πρώτα την εφαρμογή.</string>
+    <string name="backup_import_invalid">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Sancher</string>
+    <string name="backup_import_newer">Αυτό το αντίγραφο ασφαλείας προέρχεται από νεότερη έκδοση του Sancher. Ενημερώστε πρώτα την εφαρμογή.</string>
     <string name="backup_import_read_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου</string>
     <string name="backup_restore_title">Αντικατάσταση τρέχουσας ρύθμισης;</string>
     <string name="backup_restore_body">Οι ρυθμίσεις, οι κρυφές εφαρμογές, τα ονόματα και τα εικονίδια εφαρμογών, τα αγαπημένα και οι φάκελοι θα αντικατασταθούν από εκείνα του αρχείου. Οι εφαρμογές που δεν είναι εγκατεστημένες παραλείπονται και τα γραφικά στοιχεία παραμένουν ως έχουν.</string>
@@ -594,7 +594,7 @@
     <string name="settings_calendar_app">Εφαρμογή ημερολογίου</string>
     <string name="settings_show_weather">Καιρός στην Αρχική</string>
     <string name="settings_show_weather_desc">Εμφάνιση τοπικού καιρού δίπλα στο ρολόι από το Breezy Weather ή συμβατές εφαρμογές (εκτός σύνδεσης)</string>
-    <string name="settings_show_weather_waiting">Αναμονή για δεδομένα καιρού. Στο Breezy Weather ενεργοποιήστε Ρυθμίσεις -&gt; Widgets και ζωντανή ταπετσαρία -&gt; Κοινή χρήση δεδομένων -&gt; Αποστολή δεδομένων Gadgetbridge -&gt; OpenLauncher.</string>
+    <string name="settings_show_weather_waiting">Αναμονή για δεδομένα καιρού. Στο Breezy Weather ενεργοποιήστε Ρυθμίσεις -&gt; Widgets και ζωντανή ταπετσαρία -&gt; Κοινή χρήση δεδομένων -&gt; Αποστολή δεδομένων Gadgetbridge -&gt; Sancher.</string>
     <string name="settings_weather_unit">Μονάδα θερμοκρασίας</string>
     <string name="weather_unit_auto">Αυτόματη</string>
     <string name="weather_unit_celsius">Κελσίου (°C)</string>

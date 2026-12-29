@@ -106,6 +106,8 @@ fun ClockBatteryHeader(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var currentTimeMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    DockStore.load(context)
+    val greeting = DockStore.greeting
     var batteryPercent by remember { mutableIntStateOf(readBatteryPercent(context)) }
 
     DisposableEffect(context, lifecycleOwner) {
@@ -269,7 +271,8 @@ fun ClockBatteryHeader(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                    // With a greeting, the date keeps its full width and the greeting is cut first.
+                    modifier = if (greeting.isEmpty()) Modifier.weight(1f, fill = false) else Modifier,
                 )
                 if (batteryPercent >= 0) {
                     Spacer(modifier = Modifier.width(8.dp))
@@ -286,6 +289,25 @@ fun ClockBatteryHeader(
                         color = overlayTextColor.copy(alpha = 0.72f),
                         maxLines = 1,
                         softWrap = false,
+                    )
+                }
+                if (greeting.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(3.dp)
+                            .clip(CircleShape)
+                            .background(overlayTextColor.copy(alpha = 0.42f)),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = greeting,
+                        style = subtitleStyle,
+                        color = overlayTextColor.copy(alpha = 0.94f),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
             }

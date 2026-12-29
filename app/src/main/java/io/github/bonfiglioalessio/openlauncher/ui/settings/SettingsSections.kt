@@ -139,6 +139,7 @@ internal fun AppearanceSettingsContent(
     onHideStatusBarChange: (Boolean) -> Unit,
     onHideNavBarChange: (Boolean) -> Unit,
 ) {
+    PersonalSettings()
     var textScaleSlider by remember(homePrefs.textSizeScale) {
         mutableFloatStateOf(homePrefs.textSizeScale)
     }
