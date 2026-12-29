@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import io.github.bonfiglioalessio.openlauncher.data.repository.HomePrefs
 import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
 import io.github.bonfiglioalessio.openlauncher.ui.components.FavoriteDock
 import io.github.bonfiglioalessio.openlauncher.ui.components.folderBackdropBlur
