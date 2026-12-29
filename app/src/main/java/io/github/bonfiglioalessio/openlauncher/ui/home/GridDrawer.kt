@@ -30,9 +30,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -48,11 +48,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.bonfiglioalessio.openlauncher.R
@@ -83,7 +89,6 @@ private const val GRID_COLUMNS = 4
 @Composable
 fun GridDrawer(
     mode: HomeUiMode,
-    gridState: LazyGridState,
     isActive: Boolean,
     appIndex: AppIndex,
     blurPercent: Int,
@@ -135,6 +140,7 @@ fun GridDrawer(
         else -> null
     }
 
+    val gridState = rememberLazyGridState()
     LaunchedEffect(targetRow, cells) {
         if (targetRow != null) gridState.scrollToItem(cellOf(targetRow))
     }
@@ -163,6 +169,33 @@ fun GridDrawer(
         }
     }
 
+    // Pulling down while already at the top closes the drawer, like the Pixel launcher.
+    val closeDistancePx = with(LocalDensity.current) { 96.dp.toPx() }
+    val returnHome by rememberUpdatedState(onReturnHome)
+    val pullToClose = remember(closeDistancePx) {
+        object : NestedScrollConnection {
+            var pulled = 0f
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                    pulled += available.y
+                    if (pulled > closeDistancePx) {
+                        pulled = Float.NEGATIVE_INFINITY
+                        returnHome()
+                    }
+                } else if (consumed.y != 0f) {
+                    pulled = 0f
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                pulled = 0f
+                return Velocity.Zero
+            }
+        }
+    }
+
     val (startPad, endPad) = listInsets(leftHandMode, railVisible = false)
     CompositionLocalProvider(
         LocalOverlayText provides WallpaperOverlayText,
@@ -188,7 +221,8 @@ fun GridDrawer(
                 contentPadding = PaddingValues(start = startPad, end = endPad, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .nestedScroll(pullToClose),
             ) {
                 itemsIndexed(
                     items = cells,

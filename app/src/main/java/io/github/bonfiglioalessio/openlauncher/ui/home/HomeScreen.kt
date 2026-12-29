@@ -85,12 +85,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -933,30 +927,6 @@ fun HomeScreen(
         label = "homeOffsetY",
     )
 
-    // Grid drawer position: 0 is off screen, 1 is fully open. A drag sets it directly.
-    DockStore.load(context)
-    val gridProgress = remember { Animatable(0f) }
-    var gridDragging by remember { mutableStateOf(false) }
-    val gridScope = rememberCoroutineScope()
-    val gridMotion = remember { object { var height = 1f; var velocity = 0f } }
-    val gridShown by remember { derivedStateOf { gridProgress.value > 0.001f } }
-    val gridTargetOpen = uiMode is HomeUiMode.AlphabetBrowse ||
-        (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry.let { it != null && it != RailEntry.Favorites }
-    LaunchedEffect(gridTargetOpen, gridDragging, DockStore.drawerGrid) {
-        if (gridDragging) return@LaunchedEffect
-        val velocity = gridMotion.velocity
-        gridMotion.velocity = 0f
-        gridProgress.animateTo(
-            targetValue = if (gridTargetOpen && DockStore.drawerGrid) 1f else 0f,
-            animationSpec = spring(dampingRatio = 1f, stiffness = 320f, visibilityThreshold = 0.001f),
-            initialVelocity = velocity,
-        )
-    }
-    val dragGridTo: (Float) -> Unit = { progress ->
-        gridDragging = true
-        gridScope.launch { gridProgress.snapTo(progress.coerceIn(0f, 1f)) }
-    }
-
     val currentUiMode by rememberUpdatedState(uiMode)
     val webSearchEngine = WebSearchEngine.fromId(homePrefs.webSearchEngine)
     val runGestureAction: (QuickButtonAction) -> Unit = { action ->
@@ -1117,8 +1087,10 @@ fun HomeScreen(
             animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
             label = "folderBlur",
         )
+        DockStore.load(context)
         val gridDrawerOpen = DockStore.drawerGrid && DockStore.drawerBlurPercent > 0 &&
-            (gridTargetOpen || gridShown)
+            (uiMode is HomeUiMode.AlphabetBrowse ||
+                (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry.let { it != null && it != RailEntry.Favorites })
         WallpaperBlurEffect(
             active = modals.openFolderId != null || gridDrawerOpen,
             radius = if (gridDrawerOpen) (DockStore.drawerBlurPercent * 0.6f).dp else 28.dp,
@@ -1131,13 +1103,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val followsGrid = DockStore.drawerGrid && gridProgress.value > 0f &&
-                        uiMode !is HomeUiMode.Search && uiMode !is HomeUiMode.RecentInstalls
-                    alpha = if (followsGrid) {
-                        (1f - gridProgress.value * 1.6f).coerceIn(0f, 1f)
-                    } else {
-                        homeAlphaState.value
-                    }
+                    alpha = homeAlphaState.value
                     val s = homeScaleState.value
                     scaleX = s
                     scaleY = s
@@ -1160,35 +1126,6 @@ fun HomeScreen(
                         }
                     }
                 }
-                .drawerDrag(
-                    direction = -1,
-                    canStart = { position, size ->
-                        gridMotion.height = size.height.toFloat().coerceAtLeast(1f)
-                        // The bottom corner on the Quick button's side keeps its own swipe.
-                        val cornerWidth = with(density) { 110.dp.toPx() }
-                        val nearCorner = position.y > size.height - with(density) { 130.dp.toPx() } &&
-                            if (currentHomePrefs.leftHandMode) {
-                                position.x < cornerWidth
-                            } else {
-                                position.x > size.width - cornerWidth
-                            }
-                        DockStore.drawerGrid &&
-                            currentUiMode is HomeUiMode.Home &&
-                            !modals.sortFavoritesMode &&
-                            !homeListState.canScrollForward &&
-                            !(currentHomePrefs.showQuickButton && nearCorner) &&
-                            !carouselBoundsHolder.rect.contains(position) &&
-                            currentHomePrefs.swipeActionFor(HomeSwipeDirection.UP) == QuickButtonAction.AllApps
-                    },
-                    onDrag = { distance -> dragGridTo(distance / gridMotion.height) },
-                    onEnd = { distance, velocityY ->
-                        val height = gridMotion.height
-                        val open = velocityY < -900f || (velocityY < 900f && distance > height * 0.22f)
-                        gridMotion.velocity = -velocityY / height
-                        if (open) viewModel.openAlphabetList()
-                        gridDragging = false
-                    },
-                )
                 .pointerInput(swipeThresholdPx, modals.sortFavoritesMode) {
                     if (modals.sortFavoritesMode) return@pointerInput
                     var totalDx = 0f
@@ -1878,42 +1815,28 @@ fun HomeScreen(
         if (isAlphabetVisible) {
             lastAlphabetMode = uiMode
         }
-        if (DockStore.drawerGrid && (gridShown || isAlphabetVisible)) {
-            // Created per opening, so the grid starts at the top each time.
-            val gridState = rememberLazyGridState()
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    // Pulling down at the top of the grid drags the drawer closed.
-                    .drawerDrag(
-                        direction = 1,
-                        canStart = { _, size ->
-                            gridMotion.height = size.height.toFloat().coerceAtLeast(1f)
-                            currentUiMode is HomeUiMode.AlphabetBrowse && !gridState.canScrollBackward
-                        },
-                        onDrag = { distance -> dragGridTo(1f - distance / gridMotion.height) },
-                        onEnd = { distance, velocityY ->
-                            val height = gridMotion.height
-                            val close = velocityY > 900f || (velocityY > -900f && distance > height * 0.22f)
-                            gridMotion.velocity = -velocityY / height
-                            if (close) viewModel.returnHome()
-                            gridDragging = false
-                        },
-                    ),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            val progress = gridProgress.value.coerceIn(0f, 1f)
-                            translationY = (1f - progress) * size.height
-                            alpha = (progress * 4f).coerceIn(0f, 1f)
-                        },
-                ) {
-                    AreaTextScale(homePrefs.drawerTextScale) {
+        val slideDrawer = DockStore.drawerGrid && lastAlphabetMode is HomeUiMode.AlphabetBrowse
+        AnimatedVisibility(
+            visible = isAlphabetVisible,
+            enter = if (slideDrawer) {
+                slideInVertically(tween(360, easing = DrawerEnterEasing)) { it / 3 } +
+                    fadeIn(tween(160))
+            } else {
+                fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(tween(210, easing = FastOutSlowInEasing), initialScale = 0.96f)
+            },
+            exit = if (slideDrawer) {
+                slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it / 4 } +
+                    fadeOut(tween(180))
+            } else {
+                fadeOut(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 0.96f)
+            },
+        ) {
+            AreaTextScale(homePrefs.drawerTextScale) {
+                if (DockStore.drawerGrid) {
                     GridDrawer(
                         mode = if (isAlphabetVisible) uiMode else lastAlphabetMode,
-                        gridState = gridState,
                         isActive = isAlphabetActive,
                         appIndex = appIndex,
                         blurPercent = DockStore.drawerBlurPercent,
@@ -1947,19 +1870,7 @@ fun HomeScreen(
                         onOpenDefaultLauncherSettings = { context.openDefaultLauncherSettings() },
                         onScrollSectionChange = { drawerScrollEntry = it },
                     )
-                    }
-                }
-            }
-        }
-        AnimatedVisibility(
-            visible = isAlphabetVisible && !DockStore.drawerGrid,
-            enter = fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                scaleIn(tween(210, easing = FastOutSlowInEasing), initialScale = 0.96f),
-            exit = fadeOut(tween(180, easing = FastOutSlowInEasing)) +
-                scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 0.96f),
-        ) {
-            AreaTextScale(homePrefs.drawerTextScale) {
-                AlphabetOverlay(
+                } else AlphabetOverlay(
                     mode = if (isAlphabetVisible) uiMode else lastAlphabetMode,
                     isActive = isAlphabetActive,
                     appIndex = appIndex,
@@ -2400,6 +2311,9 @@ private fun HomePrefs.swipeActionFor(direction: HomeSwipeDirection): QuickButton
     } else {
         resolvedSwipe(direction)
     }
+
+/** Fast start, long soft landing. */
+private val DrawerEnterEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 private data class PendingSortDrawerFolder(
     val name: String,
