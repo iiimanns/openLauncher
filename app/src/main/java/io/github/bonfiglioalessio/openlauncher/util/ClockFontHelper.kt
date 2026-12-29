@@ -101,7 +101,13 @@ enum class ClockStyle(
     CLASSIC("classic", R.string.clock_style_classic, R.string.clock_style_classic_desc),
     MINIMAL("minimal", R.string.clock_style_minimal, R.string.clock_style_minimal_desc),
     OUTLINE("outline", R.string.clock_style_outline, R.string.clock_style_outline_desc),
-    STACKED("stacked", R.string.clock_style_stacked, R.string.clock_style_stacked_desc);
+    STACKED("stacked", R.string.clock_style_stacked, R.string.clock_style_stacked_desc),
+    JUMBO("jumbo", R.string.clock_style_jumbo, R.string.clock_style_jumbo_desc),
+    DUO("duo", R.string.clock_style_duo, R.string.clock_style_duo_desc),
+    HEAVY("heavy", R.string.clock_style_heavy, R.string.clock_style_heavy_desc),
+    CAPSULE("capsule", R.string.clock_style_capsule, R.string.clock_style_capsule_desc),
+    TILES("tiles", R.string.clock_style_tiles, R.string.clock_style_tiles_desc),
+    ANALOG("analog", R.string.clock_style_analog, R.string.clock_style_analog_desc);
 
     companion object {
         fun fromId(id: String?): ClockStyle =

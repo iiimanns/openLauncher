@@ -2,6 +2,14 @@ package io.github.bonfiglioalessio.openlauncher.ui.components
 
 import android.content.BroadcastReceiver
 import android.content.Context
+import kotlin.math.sin
+import kotlin.math.cos
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
+import android.net.Uri
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Paint as AndroidPaint
@@ -108,6 +116,7 @@ fun ClockBatteryHeader(
     var currentTimeMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     DockStore.load(context)
     val greeting = DockStore.greeting
+    val greetingAtStart = DockStore.greetingAtStart
     var batteryPercent by remember { mutableIntStateOf(readBatteryPercent(context)) }
 
     DisposableEffect(context, lifecycleOwner) {
@@ -228,22 +237,38 @@ fun ClockBatteryHeader(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        ClockTimeText(
-            hours = hoursFormat.format(date),
-            minutes = minutesFormat.format(date),
-            fontSpec = fontSpec,
-            style = resolvedStyle,
-            clockFontPreset = clockFontPreset,
-            clockFontWeight = clockFontWeight,
-            clockFontCustomName = clockFontCustomName,
-            appFontPreset = appFontPreset,
-            appFontVersion = appFontVersion,
-            modifier = Modifier.clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClockClick,
-            ),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ClockTimeText(
+                hours = hoursFormat.format(date),
+                minutes = minutesFormat.format(date),
+                fontSpec = fontSpec,
+                style = resolvedStyle,
+                clockFontPreset = clockFontPreset,
+                clockFontWeight = clockFontWeight,
+                clockFontCustomName = clockFontCustomName,
+                appFontPreset = appFontPreset,
+                appFontVersion = appFontVersion,
+                modifier = Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClockClick,
+                ),
+            )
+            val pill = DockStore.searchPill
+            if (pill != SearchPillSize.OFF) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    GoogleSearchPill(pill.widthDp)
+                }
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -264,6 +289,18 @@ fun ClockBatteryHeader(
                     )
                     .padding(top = 4.dp, bottom = 4.dp, end = 4.dp),
             ) {
+                if (greeting.isNotEmpty() && greetingAtStart) {
+                    Text(
+                        text = greeting,
+                        style = subtitleStyle,
+                        color = overlayTextColor.copy(alpha = 0.94f),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    HeaderDot(overlayTextColor)
+                }
                 Text(
                     text = formattedDate,
                     style = subtitleStyle,
@@ -291,15 +328,8 @@ fun ClockBatteryHeader(
                         softWrap = false,
                     )
                 }
-                if (greeting.isNotEmpty()) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(3.dp)
-                            .clip(CircleShape)
-                            .background(overlayTextColor.copy(alpha = 0.42f)),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+                if (greeting.isNotEmpty() && !greetingAtStart) {
+                    HeaderDot(overlayTextColor)
                     Text(
                         text = greeting,
                         style = subtitleStyle,
@@ -499,6 +529,169 @@ fun ClockTimeText(
                 Text(text = minutes, style = minStyle, color = textColor.copy(alpha = 0.85f))
             }
         }
+
+        ClockStyle.JUMBO,
+        ClockStyle.DUO,
+        ClockStyle.HEAVY,
+        ClockStyle.CAPSULE,
+        ClockStyle.TILES,
+        ClockStyle.ANALOG,
+        -> ExtraClockStyle(hours, minutes, fontSpec, style, scale, modifier)
+    }
+}
+
+@Composable
+private fun ExtraClockStyle(
+    hours: String,
+    minutes: String,
+    fontSpec: ClockFontSpec,
+    style: ClockStyle,
+    scale: Float,
+    modifier: Modifier,
+) {
+    val overlayText = LocalOverlayText.current
+    val color = overlayText.text
+    val base = MaterialTheme.typography.displayLarge.copy(
+        fontFamily = fontSpec.fontFamily,
+        fontWeight = fontSpec.fontWeight,
+        fontFeatureSettings = "tnum",
+        letterSpacing = 0.sp,
+        shadow = overlayText.shadow,
+    )
+    fun sized(size: Float, weight: FontWeight = fontSpec.fontWeight) =
+        base.copy(fontSize = (size * scale).sp, lineHeight = (size * 1.05f * scale).sp, fontWeight = weight)
+    val description = Modifier.semantics(mergeDescendants = true) { contentDescription = "$hours:$minutes" }
+
+    when (style) {
+        ClockStyle.JUMBO -> Text(
+            text = "$hours:$minutes",
+            style = sized(82f, FontWeight.Thin),
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            modifier = modifier,
+        )
+
+        ClockStyle.DUO -> Row(modifier = modifier.then(description)) {
+            Text(text = hours, style = sized(66f, FontWeight.Black), color = color)
+            Text(text = minutes, style = sized(66f, FontWeight.Thin), color = color.copy(alpha = 0.85f))
+        }
+
+        ClockStyle.HEAVY -> Column(
+            modifier = modifier.then(description),
+            verticalArrangement = Arrangement.spacedBy((-10f * scale).dp),
+        ) {
+            Text(text = hours, style = sized(76f, FontWeight.Black), color = color)
+            Text(text = minutes, style = sized(76f, FontWeight.Black), color = color.copy(alpha = 0.55f))
+        }
+
+        ClockStyle.CAPSULE -> Box(
+            modifier = modifier
+                .clip(RoundedCornerShape(percent = 50))
+                .background(color.copy(alpha = 0.16f))
+                .padding(horizontal = (24f * scale).dp, vertical = (8f * scale).dp),
+        ) {
+            Text(text = "$hours:$minutes", style = sized(48f), color = color, maxLines = 1, softWrap = false)
+        }
+
+        ClockStyle.TILES -> Row(
+            modifier = modifier.then(description),
+            horizontalArrangement = Arrangement.spacedBy((8f * scale).dp),
+        ) {
+            listOf(hours, minutes).forEach { part ->
+                Box(
+                    modifier = Modifier
+                        .size((80f * scale).dp)
+                        .clip(RoundedCornerShape((20f * scale).dp))
+                        .background(color.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = part, style = sized(42f), color = color, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+
+        else -> {
+            val minute = minutes.toIntOrNull() ?: 0
+            val hour = (hours.toIntOrNull() ?: 0) % 12
+            Canvas(modifier = modifier.size((112f * scale).dp).then(description)) {
+                val radius = size.minDimension / 2f
+                val stroke = 3.dp.toPx() * scale
+                drawCircle(color = color.copy(alpha = 0.14f), radius = radius)
+                drawCircle(color = color.copy(alpha = 0.7f), radius = radius - stroke / 2f, style = Stroke(stroke / 2f))
+                fun hand(turns: Float, length: Float, width: Float) {
+                    val angle = turns * 2.0 * Math.PI - Math.PI / 2.0
+                    drawLine(
+                        color = color,
+                        start = center,
+                        end = Offset(
+                            center.x + (cos(angle) * radius * length).toFloat(),
+                            center.y + (sin(angle) * radius * length).toFloat(),
+                        ),
+                        strokeWidth = width,
+                        cap = StrokeCap.Round,
+                    )
+                }
+                hand((hour + minute / 60f) / 12f, 0.5f, stroke * 1.8f)
+                hand(minute / 60f, 0.74f, stroke)
+                drawCircle(color = color, radius = stroke * 1.4f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeaderDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 8.dp)
+            .size(3.dp)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.42f)),
+    )
+}
+
+@Composable
+private fun GoogleSearchPill(widthDp: Int) {
+    val context = LocalContext.current
+    val color = LocalOverlayText.current.text
+    Row(
+        modifier = Modifier
+            .width(widthDp.dp)
+            .height(44.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(color.copy(alpha = 0.14f))
+            .border(1.dp, color.copy(alpha = 0.22f), RoundedCornerShape(percent = 50))
+            .clickable { openGoogleSearch(context) }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Canvas(modifier = Modifier.size(16.dp)) {
+            val stroke = 2.dp.toPx()
+            drawCircle(color, radius = size.width * 0.33f, center = Offset(size.width * 0.4f, size.height * 0.4f), style = Stroke(stroke))
+            drawLine(color, Offset(size.width * 0.66f, size.height * 0.66f), Offset(size.width * 0.94f, size.height * 0.94f), stroke, StrokeCap.Round)
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = "Google",
+            style = MaterialTheme.typography.labelLarge,
+            color = color.copy(alpha = 0.9f),
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+private fun openGoogleSearch(context: Context) {
+    val search = Intent("android.search.action.GLOBAL_SEARCH")
+        .setPackage("com.google.android.googlequicksearchbox")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(search) }.isSuccess) return
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 }
 

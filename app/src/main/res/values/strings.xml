@@ -631,4 +631,18 @@
     <string name="frame_shape_title" translatable="false">Frame shape</string>
     <string name="greeting_title" translatable="false">Text next to battery</string>
     <string name="greeting_empty" translatable="false">Off</string>
+    <string name="greeting_position_title" translatable="false">Text position</string>
+    <string name="search_pill_title" translatable="false">Google search beside clock</string>
+    <string name="clock_style_jumbo" translatable="false">Jumbo</string>
+    <string name="clock_style_jumbo_desc" translatable="false">Extra large thin digits</string>
+    <string name="clock_style_duo" translatable="false">Duo</string>
+    <string name="clock_style_duo_desc" translatable="false">Heavy hours, thin minutes</string>
+    <string name="clock_style_heavy" translatable="false">Poster</string>
+    <string name="clock_style_heavy_desc" translatable="false">Big heavy two-line digits</string>
+    <string name="clock_style_capsule" translatable="false">Capsule</string>
+    <string name="clock_style_capsule_desc" translatable="false">Time inside a soft pill</string>
+    <string name="clock_style_tiles" translatable="false">Tiles</string>
+    <string name="clock_style_tiles_desc" translatable="false">Hours and minutes in two squares</string>
+    <string name="clock_style_analog" translatable="false">Analog</string>
+    <string name="clock_style_analog_desc" translatable="false">Round dial with hands</string>
 </resources>

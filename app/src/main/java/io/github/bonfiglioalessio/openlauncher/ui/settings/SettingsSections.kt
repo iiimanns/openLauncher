@@ -139,7 +139,6 @@ internal fun AppearanceSettingsContent(
     onHideStatusBarChange: (Boolean) -> Unit,
     onHideNavBarChange: (Boolean) -> Unit,
 ) {
-    PersonalSettings()
     var textScaleSlider by remember(homePrefs.textSizeScale) {
         mutableFloatStateOf(homePrefs.textSizeScale)
     }
@@ -183,6 +182,7 @@ internal fun AppearanceSettingsContent(
         },
         onClick = onOpenClockDialog,
     )
+    HeaderPersonalSettings()
 
     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
     SectionHeader(stringResource(R.string.settings_subsection_text))
@@ -650,6 +650,7 @@ internal fun HomeSettingsContent(
         subtitle = folderOpenStyleLabel(homePrefs.resolvedFolderOpenStyle),
         onClick = onOpenFolderOpenStyleDialog,
     )
+    FrameShapeSetting()
 
     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
     SectionHeader(stringResource(R.string.settings_section_home_widgets))

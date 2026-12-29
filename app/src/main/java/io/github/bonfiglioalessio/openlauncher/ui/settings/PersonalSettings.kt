@@ -24,54 +24,113 @@ import io.github.bonfiglioalessio.openlauncher.R
 import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
 import io.github.bonfiglioalessio.openlauncher.ui.components.FrameShape
 import io.github.bonfiglioalessio.openlauncher.ui.components.MAX_GREETING_LENGTH
+import io.github.bonfiglioalessio.openlauncher.ui.components.SearchPillSize
 
-/** Frame shape and header greeting. */
+/** Frame shape of the dock and the Quick button. */
 @Composable
-internal fun PersonalSettings() {
+internal fun FrameShapeSetting() {
     val context = LocalContext.current
     DockStore.load(context)
-    var showShapes by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf<String?>(null) }
-
-    SectionHeader("Sancher")
+    var show by remember { mutableStateOf(false) }
     SettingsAction(
         title = stringResource(R.string.frame_shape_title),
         subtitle = DockStore.frameShape.label,
-        onClick = { showShapes = true },
+        onClick = { show = true },
     )
+    if (show) {
+        ChoiceDialog(
+            title = stringResource(R.string.frame_shape_title),
+            options = FrameShape.entries,
+            selected = DockStore.frameShape,
+            label = { it.label },
+            onSelect = { DockStore.chooseFrameShape(context, it) },
+            onDismiss = { show = false },
+        )
+    }
+}
+
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { option ->
+                    val choose = {
+                        onSelect(option)
+                        onDismiss()
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = choose)
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = option == selected, onClick = choose)
+                        Text(label(option))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+/** Header greeting and the search pill beside the clock. */
+@Composable
+internal fun HeaderPersonalSettings() {
+    val context = LocalContext.current
+    DockStore.load(context)
+    var showPosition by remember { mutableStateOf(false) }
+    var showPill by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<String?>(null) }
+
+    val positionLabel = { atStart: Boolean -> if (atStart) "Left, before the date" else "After the battery percentage" }
     SettingsAction(
         title = stringResource(R.string.greeting_title),
         subtitle = DockStore.greeting.ifEmpty { stringResource(R.string.greeting_empty) },
         onClick = { draft = DockStore.greeting },
     )
+    SettingsAction(
+        title = stringResource(R.string.greeting_position_title),
+        subtitle = positionLabel(DockStore.greetingAtStart),
+        onClick = { showPosition = true },
+    )
+    SettingsAction(
+        title = stringResource(R.string.search_pill_title),
+        subtitle = DockStore.searchPill.label,
+        onClick = { showPill = true },
+    )
 
-    if (showShapes) {
-        AlertDialog(
-            onDismissRequest = { showShapes = false },
-            title = { Text(stringResource(R.string.frame_shape_title)) },
-            text = {
-                Column {
-                    FrameShape.entries.forEach { option ->
-                        val choose = {
-                            DockStore.chooseFrameShape(context, option)
-                            showShapes = false
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = choose)
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = option == DockStore.frameShape, onClick = choose)
-                            Text(option.label)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showShapes = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
+    if (showPosition) {
+        ChoiceDialog(
+            title = stringResource(R.string.greeting_position_title),
+            options = listOf(true, false),
+            selected = DockStore.greetingAtStart,
+            label = positionLabel,
+            onSelect = { DockStore.chooseGreetingPosition(context, it) },
+            onDismiss = { showPosition = false },
+        )
+    }
+    if (showPill) {
+        ChoiceDialog(
+            title = stringResource(R.string.search_pill_title),
+            options = SearchPillSize.entries,
+            selected = DockStore.searchPill,
+            label = { it.label },
+            onSelect = { DockStore.chooseSearchPill(context, it) },
+            onDismiss = { showPill = false },
         )
     }
 

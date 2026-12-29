@@ -27,6 +27,14 @@ import io.github.bonfiglioalessio.openlauncher.ui.theme.HomeTextColor
 const val MAX_DOCK_APPS = 3
 const val MAX_GREETING_LENGTH = 24
 
+/** Length of the Google search pill beside the clock. */
+enum class SearchPillSize(val label: String, val widthDp: Int) {
+    OFF("Off", 0),
+    SHORT("Short", 92),
+    MEDIUM("Medium", 128),
+    LONG("Long", 176),
+}
+
 /** Outline used by the dock frames and the Quick button. */
 enum class FrameShape(val label: String, val shape: Shape) {
     CIRCLE("Circle / pill", RoundedCornerShape(percent = 50)),
@@ -48,6 +56,23 @@ object DockStore {
     var greeting by mutableStateOf("")
         private set
 
+    var greetingAtStart by mutableStateOf(false)
+        private set
+    var searchPill by mutableStateOf(SearchPillSize.MEDIUM)
+        private set
+
+    fun chooseGreetingPosition(context: Context, atStart: Boolean) {
+        load(context)
+        greetingAtStart = atStart
+        prefs(context).edit().putBoolean("greeting_at_start", atStart).apply()
+    }
+
+    fun chooseSearchPill(context: Context, value: SearchPillSize) {
+        load(context)
+        searchPill = value
+        prefs(context).edit().putString("search_pill", value.name).apply()
+    }
+
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun chooseFrameShape(context: Context, value: FrameShape) {
@@ -68,6 +93,9 @@ object DockStore {
         val savedShape = prefs(context).getString("frame_shape", null)
         frameShape = FrameShape.entries.firstOrNull { it.name == savedShape } ?: FrameShape.ROUNDED
         greeting = prefs(context).getString("greeting", null).orEmpty()
+        greetingAtStart = prefs(context).getBoolean("greeting_at_start", false)
+        val savedPill = prefs(context).getString("search_pill", null)
+        searchPill = SearchPillSize.entries.firstOrNull { it.name == savedPill } ?: SearchPillSize.MEDIUM
         appKeys = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             .getString(KEY, null)
             ?.split('\n')
