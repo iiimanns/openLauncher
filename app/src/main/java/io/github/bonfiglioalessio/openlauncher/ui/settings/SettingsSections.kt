@@ -1076,53 +1076,7 @@ internal fun SettingsFooter(
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(16.dp))
-        Surface(
-            onClick = onOpenSupport,
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-            ),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_favorite),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = stringResource(R.string.settings_support_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
         Spacer(modifier = Modifier.height(14.dp))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            SettingsFooterLink(stringResource(R.string.settings_footer_repo)) {
-                openUrl(PROJECT_REPO_URL)
-            }
-            SettingsFooterDot()
-            SettingsFooterLink(stringResource(R.string.settings_report_issue)) {
-                openUrl(issueEnvironment().toBugReportUrl())
-            }
-            SettingsFooterDot()
-            SettingsFooterLink(stringResource(R.string.settings_footer_privacy)) {
-                openUrl(PROJECT_PRIVACY_POLICY_URL)
-            }
-        }
-        Spacer(modifier = Modifier.height(2.dp))
         SettingsFooterLink(
             text = stringResource(R.string.settings_copy_environment),
             muted = true,

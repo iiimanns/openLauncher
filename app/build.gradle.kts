@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.bonfiglioalessio.openlauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.7.0"
+        versionCode = 35
+        versionName = "1.0"
         // Personal build: installs next to the official app.
         applicationIdSuffix = ".mine"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

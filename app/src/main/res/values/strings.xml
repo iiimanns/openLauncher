@@ -266,7 +266,7 @@
     <string name="accessibility_disclosure_decline">Not now</string>
 
     <string name="settings_footer_version">%1$s · v%2$s</string>
-    <string name="settings_footer_license">Open-source (GPL-3.0) · Alessio Bonfiglio</string>
+    <string name="settings_footer_license">Firman Santoso\nBased on OpenLauncher (GPL-3.0)</string>
     <string name="settings_footer_repo">GitHub</string>
     <string name="settings_footer_privacy">Privacy Policy</string>
     <string name="settings_report_issue">Report an issue</string>
