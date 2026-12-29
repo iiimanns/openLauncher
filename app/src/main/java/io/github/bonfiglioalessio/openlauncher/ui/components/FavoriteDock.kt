@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
@@ -202,13 +204,17 @@ fun FavoriteDock(
     val shape = DockStore.frameShape.shape
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         apps.forEach { app ->
+            val interaction = remember(app.appKey) { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .size(52.dp)
+                    .pressScale(interaction)
                     .clip(shape)
                     .background(ButtonFill)
                     .border(1.dp, HomeTextColor.copy(alpha = 0.22f), shape)
                     .combinedClickable(
+                        interactionSource = interaction,
+                        indication = null,
                         onClick = { onClick(app) },
                         onLongClick = { onLongClick(app) },
                     )

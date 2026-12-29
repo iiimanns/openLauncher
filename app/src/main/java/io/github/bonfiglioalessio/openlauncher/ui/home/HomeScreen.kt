@@ -12,6 +12,7 @@ import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -695,12 +696,16 @@ fun HomeScreen(
         homePrefs.quickButtonTapAction,
         homePrefs.assistantSearchEngine,
         homePrefs.assistantAppKey,
+        DockStore.drawerGrid,
+        DockStore.drawerIconDp,
     ) {
         if (!prefsLoaded || !iconPackSynced || syncedIconPackPref != homePrefs.iconPackPackage) {
             return@LaunchedEffect
         }
         if (homeEntries.isEmpty() && appIndex.flatRows.isEmpty()) return@LaunchedEffect
         val sizePx = with(density) { 32.dp.roundToPx() }
+        DockStore.load(context)
+        val drawerSizePx = with(density) { (if (DockStore.drawerGrid) DockStore.drawerIconDp else 32).dp.roundToPx() }
         val densityDpi = resources.displayMetrics.densityDpi
         val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
         val packageManager = context.packageManager
@@ -756,7 +761,7 @@ fun HomeScreen(
             AppIconCache.prewarmAll(
                 launcherApps = launcherApps,
                 apps = allDrawerApps,
-                sizePx = sizePx,
+                sizePx = drawerSizePx,
                 densityDpi = densityDpi,
                 packageManager = packageManager,
             )
@@ -1012,7 +1017,7 @@ fun HomeScreen(
                             canScrollForward = homeListState.canScrollForward,
                             canScrollBackward = homeListState.canScrollBackward,
                         ) &&
-                        currentHomePrefs.resolvedSwipe(
+                        currentHomePrefs.swipeActionFor(
                             if (available.y < 0f) HomeSwipeDirection.UP else HomeSwipeDirection.DOWN,
                         ) != QuickButtonAction.None
                     ) {
@@ -1031,8 +1036,8 @@ fun HomeScreen(
                         canScrollBackward = homeListState.canScrollBackward,
                     )
                     val action = when (direction) {
-                        SwipeDirection.UP -> currentHomePrefs.resolvedSwipe(HomeSwipeDirection.UP)
-                        SwipeDirection.DOWN -> currentHomePrefs.resolvedSwipe(HomeSwipeDirection.DOWN)
+                        SwipeDirection.UP -> currentHomePrefs.swipeActionFor(HomeSwipeDirection.UP)
+                        SwipeDirection.DOWN -> currentHomePrefs.swipeActionFor(HomeSwipeDirection.DOWN)
                         null -> QuickButtonAction.None
                     }
                     if (action != QuickButtonAction.None) {
@@ -1087,7 +1092,7 @@ fun HomeScreen(
                 (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry.let { it != null && it != RailEntry.Favorites })
         WallpaperBlurEffect(
             active = modals.openFolderId != null || gridDrawerOpen,
-            radius = if (gridDrawerOpen) (DockStore.drawerBlurPercent * 0.8f).dp else 28.dp,
+            radius = if (gridDrawerOpen) (DockStore.drawerBlurPercent * 0.6f).dp else 28.dp,
         )
         var drawerScrollEntry by remember { mutableStateOf<RailEntry?>(null) }
         Box(modifier = Modifier.fillMaxSize().folderBackdropBlur(folderBlurState)) {
@@ -1151,7 +1156,7 @@ fun HomeScreen(
                                     totalDx > 0f -> HomeSwipeDirection.RIGHT
                                     else -> HomeSwipeDirection.LEFT
                                 }
-                                currentRunGestureAction(currentHomePrefs.resolvedSwipe(direction))
+                                currentRunGestureAction(currentHomePrefs.swipeActionFor(direction))
                             }
                         },
                     )
@@ -1809,12 +1814,23 @@ fun HomeScreen(
         if (isAlphabetVisible) {
             lastAlphabetMode = uiMode
         }
+        val slideDrawer = DockStore.drawerGrid && lastAlphabetMode is HomeUiMode.AlphabetBrowse
         AnimatedVisibility(
             visible = isAlphabetVisible,
-            enter = fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                scaleIn(tween(210, easing = FastOutSlowInEasing), initialScale = 0.96f),
-            exit = fadeOut(tween(180, easing = FastOutSlowInEasing)) +
-                scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 0.96f),
+            enter = if (slideDrawer) {
+                slideInVertically(tween(360, easing = DrawerEnterEasing)) { it / 3 } +
+                    fadeIn(tween(160))
+            } else {
+                fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleIn(tween(210, easing = FastOutSlowInEasing), initialScale = 0.96f)
+            },
+            exit = if (slideDrawer) {
+                slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it / 4 } +
+                    fadeOut(tween(180))
+            } else {
+                fadeOut(tween(180, easing = FastOutSlowInEasing)) +
+                    scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 0.96f)
+            },
         ) {
             AreaTextScale(homePrefs.drawerTextScale) {
                 if (DockStore.drawerGrid) {
@@ -2287,6 +2303,16 @@ private data class PendingSortFolder(
     val customIcon: String?,
     val restoredEntries: List<HomeEntry>,
 )
+
+private fun HomePrefs.swipeActionFor(direction: HomeSwipeDirection): QuickButtonAction =
+    if (direction == HomeSwipeDirection.UP && swipeUpAction == null && DockStore.drawerGrid) {
+        QuickButtonAction.AllApps
+    } else {
+        resolvedSwipe(direction)
+    }
+
+/** Fast start, long soft landing. */
+private val DrawerEnterEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 private data class PendingSortDrawerFolder(
     val name: String,

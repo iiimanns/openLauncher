@@ -62,12 +62,12 @@ class AppIconCacheTest {
     }
 
     @Test
-    fun `cache respects 3072 KB upper bound`() {
-        // 512x512 ARGB_8888 is 1024 KB per icon; putting 5 should evict oldest and stay <= 3072 KB
-        repeat(5) { idx ->
+    fun `cache respects its upper bound`() {
+        // 512x512 ARGB_8888 is 1024 KB per icon; putting 12 should evict the oldest and stay in bounds
+        repeat(12) { idx ->
             AppIconCache.putForTest("com.big.$idx", 0L, 512, testBitmap(512, 512))
         }
-        assertTrue("sizeKb=${AppIconCache.sizeKb()} exceeded 3072", AppIconCache.sizeKb() <= 3072)
+        assertTrue(AppIconCache.sizeKb() <= AppIconCache.MAX_SIZE_KB)
     }
 
     @Test
@@ -81,8 +81,9 @@ class AppIconCacheTest {
 
     @Test
     fun `shouldContinuePrewarm stops before exceeding budget and preserves warm favorites`() {
-        assertTrue(shouldContinuePrewarm(currentSizeKb = 2000, incomingSizeKb = 457))
-        assertFalse(shouldContinuePrewarm(currentSizeKb = 2000, incomingSizeKb = 458))
+        val nearlyFull = AppIconCache.PREWARM_BUDGET_KB - 457
+        assertTrue(shouldContinuePrewarm(currentSizeKb = nearlyFull, incomingSizeKb = 457))
+        assertFalse(shouldContinuePrewarm(currentSizeKb = nearlyFull, incomingSizeKb = 458))
         assertFalse(shouldContinuePrewarm(currentSizeKb = AppIconCache.PREWARM_BUDGET_KB))
 
         // Warm a favorite first, then simulate prewarm loop inserting 512 KB entries up to budget

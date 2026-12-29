@@ -18,8 +18,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 private val ContentBlurRadius = 18.dp
+private const val BLUR_STEPS = 6
 private val WallpaperBlurRadius = 28.dp
 
 /** How see-through the folder panel and the dim behind it can be on this device. */
@@ -40,13 +42,19 @@ fun rememberFolderGlass(folderOpen: Boolean): FolderGlass {
 }
 
 /** Blurs the launcher's own content (Android 12+). The progress is only read while drawing. */
-fun Modifier.folderBackdropBlur(progress: State<Float>): Modifier = graphicsLayer {
-    val p = progress.value
-    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && p > 0.01f) {
-        val radius = ContentBlurRadius.toPx() * p
-        BlurEffect(radius, radius, TileMode.Clamp)
-    } else {
-        null
+fun Modifier.folderBackdropBlur(progress: State<Float>): Modifier {
+    // A few cached steps: a new effect on every frame is the expensive part of an animated blur.
+    val steps = arrayOfNulls<BlurEffect>(BLUR_STEPS + 1)
+    return graphicsLayer {
+        val step = (progress.value * BLUR_STEPS).roundToInt().coerceIn(0, BLUR_STEPS)
+        renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && step > 0) {
+            steps[step] ?: run {
+                val radius = ContentBlurRadius.toPx() * step / BLUR_STEPS
+                BlurEffect(radius, radius, TileMode.Clamp).also { steps[step] = it }
+            }
+        } else {
+            null
+        }
     }
 }
 

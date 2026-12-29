@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -74,6 +75,7 @@ import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
 import io.github.bonfiglioalessio.openlauncher.ui.components.DrawerFrameStyle
 import io.github.bonfiglioalessio.openlauncher.ui.components.FolderPreviewIcon
 import io.github.bonfiglioalessio.openlauncher.ui.components.ShortcutIcon
+import io.github.bonfiglioalessio.openlauncher.ui.components.pressScale
 import io.github.bonfiglioalessio.openlauncher.ui.components.LocalInvertOutlineIcons
 import io.github.bonfiglioalessio.openlauncher.ui.theme.LocalOverlayText
 import io.github.bonfiglioalessio.openlauncher.ui.theme.WallpaperOverlayText
@@ -224,6 +226,9 @@ fun GridDrawer(
             ) {
                 itemsIndexed(
                     items = cells,
+                    // Stable keys and types let the grid reuse cells instead of rebuilding them.
+                    key = { _, cell -> gridKey(cell.value) },
+                    contentType = { _, cell -> cell.value::class },
                     span = { _, cell ->
                         when (cell.value) {
                             is AlphabetListRow.App,
@@ -296,6 +301,21 @@ fun GridDrawer(
             }
         }
     }
+}
+
+private fun gridKey(row: AlphabetListRow): String = when (row) {
+    is AlphabetListRow.App -> "app_${row.app.appKey}"
+    is AlphabetListRow.WorkApp -> "work_${row.app.appKey}"
+    is AlphabetListRow.PrivateApp -> "private_${row.app.appKey}"
+    is AlphabetListRow.Shortcut -> "shortcut_${row.entry.shortcut.shortcutKey}"
+    is AlphabetListRow.WorkShortcut -> "work_shortcut_${row.entry.shortcut.shortcutKey}"
+    is AlphabetListRow.Folder -> "folder_${row.folder.id}"
+    is AlphabetListRow.Header -> "header_${row.char}"
+    is AlphabetListRow.PrivateHeader -> "private_header"
+    AlphabetListRow.FoldersHeader -> "folders_header"
+    AlphabetListRow.WorkHeader -> "work_header"
+    AlphabetListRow.PrivateLockAction -> "private_lock"
+    AlphabetListRow.LauncherFooter -> "footer"
 }
 
 @Composable
@@ -377,11 +397,18 @@ private fun GridCell(
     onLongClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .pressScale(interaction)
             .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
             .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

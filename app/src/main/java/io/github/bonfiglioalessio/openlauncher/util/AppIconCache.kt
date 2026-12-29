@@ -60,7 +60,7 @@ internal fun shouldContinuePrewarm(
  * Keyed by "packageName|userSerialNumber|sizePx" so Personal and Work/Private profiles never collide.
  */
 object AppIconCache {
-    private const val MAX_SIZE_KB = 3072 // 3 MB
+    internal const val MAX_SIZE_KB = 8192 // 8 MB, so the large grid icons stay warm
     // Keep 20% headroom so background prewarm never evicts already-warmed Home favorites on large app lists.
     internal const val PREWARM_BUDGET_KB = (MAX_SIZE_KB * 80) / 100
 

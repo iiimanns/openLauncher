@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -267,7 +268,8 @@ fun <T : Any> BoxScope.InWindowPopup(
             mounted = true
             withFrameNanos { }
             withFrameNanos { }
-            progress.animateTo(1f, tween(ENTER_MS, easing = PopupEnterEasing))
+            // A spring keeps its speed if the folder is reopened halfway through closing.
+            progress.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 420f, visibilityThreshold = 0.001f))
         } else {
             progress.animateTo(0f, tween(EXIT_MS, easing = ExitEasing))
             mounted = false
@@ -307,7 +309,8 @@ fun <T : Any> BoxScope.InWindowPopup(
             .fillMaxWidth()
             .graphicsLayer {
                 val p = progress.value
-                alpha = p
+                // Opacity finishes early; the spring's small overshoot is left to the scale.
+                alpha = (p * 1.5f).coerceIn(0f, 1f)
                 val scale = 0.80f + 0.20f * p
                 scaleX = scale
                 scaleY = scale
