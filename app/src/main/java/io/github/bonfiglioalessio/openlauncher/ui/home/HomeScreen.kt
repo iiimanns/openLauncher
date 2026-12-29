@@ -1081,7 +1081,14 @@ fun HomeScreen(
             animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
             label = "folderBlur",
         )
-        WallpaperBlurEffect(active = modals.openFolderId != null)
+        DockStore.load(context)
+        val gridDrawerOpen = DockStore.drawerGrid && DockStore.drawerBlurPercent > 0 &&
+            (uiMode is HomeUiMode.AlphabetBrowse ||
+                (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry.let { it != null && it != RailEntry.Favorites })
+        WallpaperBlurEffect(
+            active = modals.openFolderId != null || gridDrawerOpen,
+            radius = if (gridDrawerOpen) (DockStore.drawerBlurPercent * 0.8f).dp else 28.dp,
+        )
         var drawerScrollEntry by remember { mutableStateOf<RailEntry?>(null) }
         Box(modifier = Modifier.fillMaxSize().folderBackdropBlur(folderBlurState)) {
         // 1. Immersive Wallpaper-First Home Layer
@@ -1810,7 +1817,43 @@ fun HomeScreen(
                 scaleOut(tween(200, easing = FastOutSlowInEasing), targetScale = 0.96f),
         ) {
             AreaTextScale(homePrefs.drawerTextScale) {
-                AlphabetOverlay(
+                if (DockStore.drawerGrid) {
+                    GridDrawer(
+                        mode = if (isAlphabetVisible) uiMode else lastAlphabetMode,
+                        isActive = isAlphabetActive,
+                        appIndex = appIndex,
+                        blurPercent = DockStore.drawerBlurPercent,
+                        leftHandMode = railVisibility.activeSide == RailSide.LEFT,
+                        notificationPreviews = notificationPreviews,
+                        showNotificationBadges = homePrefs.showNotificationPreviews,
+                        folderIconStyle = homePrefs.resolvedFolderIconStyle,
+                        onAppClick = { launchApp(it, false) },
+                        onAppLongClick = { modals.modalApp = it },
+                        onFolderClick = { modals.openFolderId = it },
+                        onFolderLongClick = { modals.editingFolderId = it },
+                        onShortcutClick = { entry ->
+                            if (!viewModel.launchHomeShortcut(entry)) {
+                                context.showToast(
+                                    entry.disabledMessage ?: resources.getString(R.string.shortcut_unavailable),
+                                )
+                            }
+                        },
+                        onShortcutLongClick = { modals.modalShortcut = it },
+                        onOpenSearch = { viewModel.openSearch() },
+                        onOpenRecentInstalls = { viewModel.openRecentInstalls() },
+                        onOpenSettings = {
+                            viewModel.returnHome()
+                            onNavigateToSettings()
+                        },
+                        onReturnHome = { viewModel.returnHome() },
+                        onSetPrivateSpaceLocked = { locked -> viewModel.setPrivateSpaceLocked(locked) },
+                        onOpenPrivateSpaceSettings = {
+                            context.startSystemIntentSender(viewModel.privateSpaceSettingsIntent())
+                        },
+                        onOpenDefaultLauncherSettings = { context.openDefaultLauncherSettings() },
+                        onScrollSectionChange = { drawerScrollEntry = it },
+                    )
+                } else AlphabetOverlay(
                     mode = if (isAlphabetVisible) uiMode else lastAlphabetMode,
                     isActive = isAlphabetActive,
                     appIndex = appIndex,

@@ -916,6 +916,7 @@ internal fun NavigationAndSearchSettingsContent(
 
     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
     SectionHeader(stringResource(R.string.settings_section_drawer))
+    DrawerPersonalSettings()
     SettingsAction(
         title = stringResource(R.string.settings_hidden_apps),
         subtitle = if (hiddenAppsCount == 0) {

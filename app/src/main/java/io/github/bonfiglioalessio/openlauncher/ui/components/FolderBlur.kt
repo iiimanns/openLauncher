@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val ContentBlurRadius = 18.dp
@@ -54,11 +55,11 @@ fun Modifier.folderBackdropBlur(progress: State<Float>): Modifier = graphicsLaye
  * Set once per open to avoid a window relayout on every frame. Ignored by devices without support.
  */
 @Composable
-fun WallpaperBlurEffect(active: Boolean) {
+fun WallpaperBlurEffect(active: Boolean, radius: Dp = WallpaperBlurRadius) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val view = LocalView.current
-    val radiusPx = with(LocalDensity.current) { WallpaperBlurRadius.roundToPx() }
-    DisposableEffect(active, view) {
+    val radiusPx = with(LocalDensity.current) { radius.roundToPx() }
+    DisposableEffect(active, view, radiusPx) {
         val window = view.context.findActivity()?.window
         if (active && window != null) {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)

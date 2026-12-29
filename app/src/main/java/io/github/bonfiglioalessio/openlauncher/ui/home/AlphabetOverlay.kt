@@ -704,7 +704,7 @@ fun AlphabetOverlay(
 }
 
 @Composable
-private fun LauncherFooterSection(
+internal fun LauncherFooterSection(
     onOpenRecentInstalls: () -> Unit,
     onOpenSettings: () -> Unit,
     fillWidth: Boolean = true,
@@ -735,7 +735,7 @@ private fun LauncherFooterSection(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FooterActionRow(
+internal fun FooterActionRow(
     iconRes: Int,
     label: String,
     onClick: () -> Unit,
@@ -788,7 +788,7 @@ private fun FooterActionRow(
  * typography (icon + title, like the A–Z letter headers).
  */
 @Composable
-private fun ProfileSectionHeader(
+internal fun ProfileSectionHeader(
     iconRes: Int,
     title: String,
     modifier: Modifier = Modifier,
@@ -827,7 +827,7 @@ private fun ProfileSectionHeader(
  * system unlock challenge. Long-press (or the accessibility action) opens Private Space settings.
  */
 @Composable
-private fun PrivateSpaceHeader(
+internal fun PrivateSpaceHeader(
     isLocked: Boolean,
     requiresDefaultHome: Boolean,
     onSetLocked: (Boolean) -> Unit,

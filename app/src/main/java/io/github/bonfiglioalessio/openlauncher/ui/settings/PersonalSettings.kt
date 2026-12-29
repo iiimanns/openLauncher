@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
 import io.github.bonfiglioalessio.openlauncher.ui.components.FrameShape
 import io.github.bonfiglioalessio.openlauncher.ui.components.MAX_GREETING_LENGTH
 import io.github.bonfiglioalessio.openlauncher.ui.components.SearchPillSize
+import kotlin.math.roundToInt
 
 /** Frame shape of the dock and the Quick button. */
 @Composable
@@ -158,6 +160,31 @@ internal fun HeaderPersonalSettings() {
             dismissButton = {
                 TextButton(onClick = { draft = null }) { Text(stringResource(R.string.action_cancel)) }
             },
+        )
+    }
+}
+
+/** Grid layout and background blur of the app drawer. */
+@Composable
+internal fun DrawerPersonalSettings() {
+    val context = LocalContext.current
+    DockStore.load(context)
+    SettingsToggle(
+        title = stringResource(R.string.drawer_grid_title),
+        subtitle = stringResource(R.string.drawer_grid_desc),
+        checked = DockStore.drawerGrid,
+        onCheckedChange = { DockStore.updateDrawerGrid(context, it) },
+    )
+    if (DockStore.drawerGrid) {
+        var blur by remember { mutableFloatStateOf(DockStore.drawerBlurPercent.toFloat()) }
+        SettingsSliderRow(
+            title = stringResource(R.string.drawer_blur_title),
+            valueLabel = "${blur.roundToInt()}%",
+            value = blur,
+            onValueChange = { blur = it },
+            onValueChangeFinished = { DockStore.updateDrawerBlur(context, blur.roundToInt()) },
+            valueRange = 0f..100f,
+            steps = 19,
         )
     }
 }

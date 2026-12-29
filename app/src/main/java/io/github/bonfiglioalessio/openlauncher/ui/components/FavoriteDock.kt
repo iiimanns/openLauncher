@@ -73,6 +73,23 @@ object DockStore {
         prefs(context).edit().putString("search_pill", value.name).apply()
     }
 
+    var drawerGrid by mutableStateOf(false)
+        private set
+    var drawerBlurPercent by mutableStateOf(60)
+        private set
+
+    fun updateDrawerGrid(context: Context, enabled: Boolean) {
+        load(context)
+        drawerGrid = enabled
+        prefs(context).edit().putBoolean("drawer_grid", enabled).apply()
+    }
+
+    fun updateDrawerBlur(context: Context, percent: Int) {
+        load(context)
+        drawerBlurPercent = percent.coerceIn(0, 100)
+        prefs(context).edit().putInt("drawer_blur", drawerBlurPercent).apply()
+    }
+
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun chooseFrameShape(context: Context, value: FrameShape) {
@@ -93,6 +110,8 @@ object DockStore {
         val savedShape = prefs(context).getString("frame_shape", null)
         frameShape = FrameShape.entries.firstOrNull { it.name == savedShape } ?: FrameShape.ROUNDED
         greeting = prefs(context).getString("greeting", null).orEmpty()
+        drawerGrid = prefs(context).getBoolean("drawer_grid", false)
+        drawerBlurPercent = prefs(context).getInt("drawer_blur", 60)
         greetingAtStart = prefs(context).getBoolean("greeting_at_start", false)
         val savedPill = prefs(context).getString("search_pill", null)
         searchPill = SearchPillSize.entries.firstOrNull { it.name == savedPill } ?: SearchPillSize.MEDIUM

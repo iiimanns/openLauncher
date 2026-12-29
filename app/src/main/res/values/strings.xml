@@ -629,7 +629,11 @@
     <string name="remove_from_dock">Remove from Dock</string>
     <string name="dock_full">Dock is full (max 3 apps)</string>
     <string name="frame_shape_title" translatable="false">Frame shape</string>
-    <string name="greeting_title" translatable="false">Text next to battery</string>
+    <string name="greeting_title" translatable="false">Text</string>
+    <string name="drawer_grid_title" translatable="false">Grid app drawer</string>
+    <string name="drawer_grid_desc" translatable="false">Icons in a vertical grid with a search pill on top</string>
+    <string name="drawer_blur_title" translatable="false">Drawer background blur</string>
+    <string name="drawer_search_hint" translatable="false">Search all apps</string>
     <string name="greeting_empty" translatable="false">Off</string>
     <string name="greeting_position_title" translatable="false">Text position</string>
     <string name="search_pill_title" translatable="false">Google search beside clock</string>
