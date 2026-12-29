@@ -321,7 +321,7 @@ private fun AppCell(
     onLongClick: (AppInfo) -> Unit,
 ) {
     GridCell(
-        label = app.label,
+        label = app.appLabel,
         badge = showBadges && (previews[app.appKey]?.count ?: 0) > 0,
         onClick = { onClick(app) },
         onLongClick = { onLongClick(app) },
