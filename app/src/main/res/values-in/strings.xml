@@ -481,13 +481,13 @@
     <string name="shortcut_unavailable">Pintasan ini tidak tersedia</string>
     <string name="shortcut_pin_title">Tambah pintasan ke Beranda?</string>
     <string name="shortcut_pin_from_app">Dari %1$s</string>
-    <string name="settings_category_home">Beranda &amp; Notifikasi</string>
-    <string name="settings_category_navigation_search">Navigasi &amp; Pencarian</string>
+    <string name="settings_category_home">Beranda</string>
+    <string name="settings_category_navigation_search">Pencarian &amp; Gestur</string>
     <string name="settings_category_system_backup">Sistem &amp; Cadangan</string>
-    <string name="settings_category_appearance_desc">Tema, paket ikon, jam, ukuran teks, layar</string>
-    <string name="settings_category_home_desc">Favorit, widget, chip cepat, media, notifikasi</string>
-    <string name="settings_category_navigation_search_desc">Pencarian, gestur, aplikasi tersembunyi, alfabet</string>
-    <string name="settings_category_system_backup_desc">Ekspor, impor, segarkan aplikasi, launcher utama, bahasa</string>
+    <string name="settings_category_appearance_desc">Tema, teks, wallpaper, blur, ikon</string>
+    <string name="settings_category_home_desc">Jam, cuaca, favorit, widget, tombol bawah</string>
+    <string name="settings_category_navigation_search_desc">Cari web dan kontak, geser, ketuk dua kali</string>
+    <string name="settings_category_system_backup_desc">Bahasa, launcher utama, cadangan</string>
     <string name="settings_subsection_style">Gaya</string>
     <string name="settings_clock_title">Jam</string>
     <string name="settings_inline_notif_title">Notifikasi langsung</string>
@@ -627,4 +627,16 @@
     <string name="pill_short">Pendek</string>
     <string name="pill_medium">Sedang</string>
     <string name="pill_long">Panjang</string>
+    <string name="settings_category_apps">Daftar aplikasi &amp; Folder</string>
+    <string name="settings_category_apps_desc">Grid, aplikasi tersembunyi, folder, alfabet A–Z</string>
+    <string name="settings_category_notifications_desc">Lencana dan pratinjau notifikasi</string>
+    <string name="settings_group_wallpaper">Wallpaper &amp; layar</string>
+    <string name="settings_group_icons">Ikon</string>
+    <string name="settings_group_header">Jam &amp; bagian atas</string>
+    <string name="settings_group_weather_calendar">Cuaca, kalender &amp; tugas</string>
+    <string name="settings_group_widgets_media">Widget &amp; media</string>
+    <string name="settings_group_bottom">Bagian bawah</string>
+    <string name="settings_group_drawer">Daftar aplikasi</string>
+    <string name="settings_group_alphabet">Alfabet A–Z</string>
+    <string name="settings_group_general">Umum</string>
 </resources>

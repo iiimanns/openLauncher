@@ -117,8 +117,10 @@ private enum class SettingsDestination(val depth: Int) {
     APPEARANCE(1),
     CLOCK(2),
     HOME(1),
-    NAVIGATION_AND_SEARCH(1),
-    SYSTEM_AND_BACKUP(1),
+    APPS(1),
+    SEARCH(1),
+    NOTIFICATIONS(1),
+    SYSTEM(1),
 }
 
 @Composable
@@ -504,8 +506,10 @@ fun SettingsScreen(
                 showClockScreen -> SettingsDestination.CLOCK
                 selectedCategory == SettingsCategory.APPEARANCE -> SettingsDestination.APPEARANCE
                 selectedCategory == SettingsCategory.HOME -> SettingsDestination.HOME
-                selectedCategory == SettingsCategory.NAVIGATION_AND_SEARCH -> SettingsDestination.NAVIGATION_AND_SEARCH
-                selectedCategory == SettingsCategory.SYSTEM_AND_BACKUP -> SettingsDestination.SYSTEM_AND_BACKUP
+                selectedCategory == SettingsCategory.APPS -> SettingsDestination.APPS
+                selectedCategory == SettingsCategory.SEARCH -> SettingsDestination.SEARCH
+                selectedCategory == SettingsCategory.NOTIFICATIONS -> SettingsDestination.NOTIFICATIONS
+                selectedCategory == SettingsCategory.SYSTEM -> SettingsDestination.SYSTEM
                 else -> SettingsDestination.HUB
             }
             SettingsTopBar(
@@ -593,221 +597,230 @@ fun SettingsScreen(
                                 homePrefs = homePrefs,
                                 themeMode = themeMode,
                                 selectedPackLabel = selectedPackLabel,
-                                selectedClockStyle = selectedClockStyle,
-                                selectedClockFontLabel = selectedClockFontLabel,
-                                selectedClockFormat = selectedClockFormat,
                                 selectedAppFontLabel = selectedAppFontLabel,
                                 onOpenThemeDialog = { showThemeDialog = true },
                                 onDynamicColorChange = { enabled ->
-                                    scope.launch { prefsRepository.setDynamicColor(enabled) }
-                                },
+                                                                scope.launch { prefsRepository.setDynamicColor(enabled) }
+                                                            },
                                 onOpenIconPackDialog = { showIconPackDialog = true },
-                                onOpenClockDialog = { showClockScreen = true },
-                            onOpenAppFontDialog = { showAppFontDialog = true },
-                            onTextScaleChangeFinished = { percent ->
-                                scope.launch { prefsRepository.setTextSizeScale(percent) }
-                            },
-                            onSeparateTextSizesChange = { enabled ->
-                                scope.launch { prefsRepository.setSeparateTextSizes(enabled) }
-                            },
-                            onHomeTextSpChangeFinished = { sp ->
-                                scope.launch { prefsRepository.setHomeTextSizeSp(sp) }
-                            },
-                            onDrawerTextSpChangeFinished = { sp ->
-                                scope.launch { prefsRepository.setDrawerTextSizeSp(sp) }
-                            },
-                            onOpenWallpaperPicker = { context.openWallpaperPicker() },
-                            onOpenLockScreenSettings = { context.openLockScreenSettings() },
-                            onOpenNotificationSettings = { context.openNotificationSettings() },
-                            onWallpaperDimChangeFinished = { percent ->
-                                scope.launch { prefsRepository.setWallpaperDimPercent(percent) }
-                            },
-                            onHideStatusBarChange = { enabled ->
-                                scope.launch { prefsRepository.setHideStatusBar(enabled) }
-                            },
-                            onHideNavBarChange = { enabled ->
-                                scope.launch { prefsRepository.setHideNavBar(enabled) }
-                            },
-                        )
+                                onOpenAppFontDialog = { showAppFontDialog = true },
+                                onTextScaleChangeFinished = { percent ->
+                                                            scope.launch { prefsRepository.setTextSizeScale(percent) }
+                                                        },
+                                onSeparateTextSizesChange = { enabled ->
+                                                            scope.launch { prefsRepository.setSeparateTextSizes(enabled) }
+                                                        },
+                                onHomeTextSpChangeFinished = { sp ->
+                                                            scope.launch { prefsRepository.setHomeTextSizeSp(sp) }
+                                                        },
+                                onDrawerTextSpChangeFinished = { sp ->
+                                                            scope.launch { prefsRepository.setDrawerTextSizeSp(sp) }
+                                                        },
+                                onOpenWallpaperPicker = { context.openWallpaperPicker() },
+                                onWallpaperDimChangeFinished = { percent ->
+                                                            scope.launch { prefsRepository.setWallpaperDimPercent(percent) }
+                                                        },
+                                onHideStatusBarChange = { enabled ->
+                                                            scope.launch { prefsRepository.setHideStatusBar(enabled) }
+                                                        },
+                                onHideNavBarChange = { enabled ->
+                                                            scope.launch { prefsRepository.setHideNavBar(enabled) }
+                                                        },
+                            )
 
-                        SettingsDestination.HOME -> HomeSettingsContent(
-                            homePrefs = homePrefs,
-                            focusWeather = initialSection == SettingsInitialSection.WEATHER,
-                            homeItemsCount = favorites.size + folders.count { it.isOnHome } + homeShortcuts.size,
-                            notifAccessMissing = notifAccessMissing,
-                            isCalendarGranted = isCalendarGranted,
-                            shownCalendarCount = countShownCalendars(calendars, homePrefs.hiddenCalendarIds),
-                            totalCalendarCount = calendars.size,
-                            onOpenEditFavorites = { showEditFavorites = true },
-                            onOpenFavoritesDisplayModeDialog = { showFavoritesDisplayModeDialog = true },
-                            onOpenFavoritesSpacingDialog = { showFavoritesSpacingDialog = true },
-                            onShowFavoritesOnHomeChange = { enabled ->
-                                scope.launch { prefsRepository.setShowFavoritesOnHome(enabled) }
-                            },
-                            onOpenDrawerFoldersModeDialog = { showDrawerFoldersModeDialog = true },
-                            onOpenFolderIconStyleDialog = { showFolderIconStyleDialog = true },
-                            onOpenFolderOpenStyleDialog = { showFolderOpenStyleDialog = true },
-                            onShowHomeWidgetsChange = { enabled ->
-                                scope.launch { prefsRepository.setShowHomeWidgets(enabled) }
-                            },
-                            onOpenEditWidgets = { showEditWidgets = true },
-                            onOpenEditQuickChips = { showEditQuickChips = true },
-                            onShowMediaWidgetChange = { enabled ->
-                                scope.launch { prefsRepository.setShowMediaWidget(enabled) }
-                            },
-                            onRequestCalendarAccess = {
-                                calendarPermLauncher.launch(Manifest.permission.READ_CALENDAR)
-                            },
-                            onOpenCalendarPicker = { showCalendarPicker = true },
-                            calendarAppSubtitle = homePrefs.calendarAppKey
-                                ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
-                                ?: stringResource(R.string.settings_system_default),
-                            onOpenCalendarAppPicker = { showCalendarAppPicker = true },
-                            weatherSubtitle = run {
-                                val snap = weatherSnapshot
-                                val locale = rememberAppLocale()
-                                when {
-                                    !homePrefs.showWeather -> stringResource(R.string.settings_show_weather_desc)
-                                    snap != null && isWeatherSnapshotFresh(snap, System.currentTimeMillis()) -> {
-                                        val temp = formatWeatherTemperature(
-                                            tempKelvin = snap.tempKelvin,
-                                            unit = homePrefs.resolvedWeatherTempUnit,
-                                            locale = locale,
-                                            includeUnitSymbol = true,
-                                        )
-                                        buildList {
-                                            add(temp)
-                                            if (snap.conditionLabel.isNotBlank()) add(snap.conditionLabel)
-                                            if (snap.location.isNotBlank()) add(snap.location)
-                                        }.joinToString(" · ")
-                                    }
-                                    else -> stringResource(R.string.settings_show_weather_waiting)
-                                }
-                            },
-                            weatherAppSubtitle = homePrefs.weatherAppKey
-                                ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
-                                ?: stringResource(R.string.settings_system_default),
-                            onShowWeatherChange = { enabled ->
-                                scope.launch { prefsRepository.setShowWeather(enabled) }
-                            },
-                            onOpenWeatherTempUnitDialog = { showWeatherTempUnitDialog = true },
-                            onOpenWeatherAppPicker = { showWeatherAppPicker = true },
-                            onOpenNotifAccess = { MediaNotificationListener.openSettings(context) },
-                            onShowNotificationPreviewsChange = { enabled ->
-                                scope.launch { prefsRepository.setShowNotificationPreviews(enabled) }
-                            },
-                            onOpenInlineNotificationsDialog = {
-                                showInlineNotificationsDialog = true
-                            },
-                        )
+                            SettingsDestination.HOME -> {
+                                                        val quickButtonTap = homePrefs.resolvedQuickButtonTap
+                                                        val quickButtonSwipeUp = homePrefs.resolvedQuickButtonSwipeUp
+                                                        val quickButtonLongPress = homePrefs.resolvedQuickButtonLongPress
+                                                        val quickButtonTapLabel = formatQuickButtonActionLabel(quickButtonTap, appList)
+                                                        val quickButtonSwipeLabel = formatQuickButtonActionLabel(quickButtonSwipeUp, appList)
+                                                        val quickButtonLongPressLabel = formatQuickButtonActionLabel(quickButtonLongPress, appList)
+                                                        val quickButtonParts = buildList {
+                                                            if (quickButtonTap != QuickButtonAction.None) add(quickButtonTapLabel)
+                                                            if (quickButtonSwipeUp != QuickButtonAction.None) add("↑ $quickButtonSwipeLabel")
+                                                            if (
+                                                                quickButtonLongPress != QuickButtonAction.None &&
+                                                                quickButtonLongPress != QuickButtonAction.EditQuickButton
+                                                            ) {
+                                                                add(quickButtonLongPressLabel)
+                                                            }
+                                                        }
+                                                        val quickButtonSubtitle = if (!homePrefs.showQuickButton || quickButtonParts.isEmpty()) {
+                                                            stringResource(R.string.settings_off)
+                                                        } else {
+                                                            quickButtonParts.joinToString(" · ")
+                                                        }
+                                HomeSettingsContent(
+                                    homePrefs = homePrefs,
+                                    selectedClockStyle = selectedClockStyle,
+                                    selectedClockFontLabel = selectedClockFontLabel,
+                                    selectedClockFormat = selectedClockFormat,
+                                    onOpenClockDialog = { showClockScreen = true },
+                                    focusWeather = initialSection == SettingsInitialSection.WEATHER,
+                                    homeItemsCount = favorites.size + folders.count { it.isOnHome } + homeShortcuts.size,
+                                    isCalendarGranted = isCalendarGranted,
+                                    shownCalendarCount = countShownCalendars(calendars, homePrefs.hiddenCalendarIds),
+                                    totalCalendarCount = calendars.size,
+                                    onOpenEditFavorites = { showEditFavorites = true },
+                                    onOpenFavoritesDisplayModeDialog = { showFavoritesDisplayModeDialog = true },
+                                    onOpenFavoritesSpacingDialog = { showFavoritesSpacingDialog = true },
+                                    onShowFavoritesOnHomeChange = { enabled ->
+                                                                scope.launch { prefsRepository.setShowFavoritesOnHome(enabled) }
+                                                            },
+                                    onShowHomeWidgetsChange = { enabled ->
+                                                                scope.launch { prefsRepository.setShowHomeWidgets(enabled) }
+                                                            },
+                                    onOpenEditWidgets = { showEditWidgets = true },
+                                    onOpenEditQuickChips = { showEditQuickChips = true },
+                                    onShowMediaWidgetChange = { enabled ->
+                                                                scope.launch { prefsRepository.setShowMediaWidget(enabled) }
+                                                            },
+                                    onRequestCalendarAccess = {
+                                                                calendarPermLauncher.launch(Manifest.permission.READ_CALENDAR)
+                                                            },
+                                    onOpenCalendarPicker = { showCalendarPicker = true },
+                                    calendarAppSubtitle = homePrefs.calendarAppKey
+                                                                ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
+                                                                ?: stringResource(R.string.settings_system_default),
+                                    onOpenCalendarAppPicker = { showCalendarAppPicker = true },
+                                    weatherSubtitle = run {
+                                                                val snap = weatherSnapshot
+                                                                val locale = rememberAppLocale()
+                                                                when {
+                                                                    !homePrefs.showWeather -> stringResource(R.string.settings_show_weather_desc)
+                                                                    snap != null && isWeatherSnapshotFresh(snap, System.currentTimeMillis()) -> {
+                                                                        val temp = formatWeatherTemperature(
+                                                                            tempKelvin = snap.tempKelvin,
+                                                                            unit = homePrefs.resolvedWeatherTempUnit,
+                                                                            locale = locale,
+                                                                            includeUnitSymbol = true,
+                                                                        )
+                                                                        buildList {
+                                                                            add(temp)
+                                                                            if (snap.conditionLabel.isNotBlank()) add(snap.conditionLabel)
+                                                                            if (snap.location.isNotBlank()) add(snap.location)
+                                                                        }.joinToString(" · ")
+                                                                    }
+                                                                    else -> stringResource(R.string.settings_show_weather_waiting)
+                                                                }
+                                                            },
+                                    weatherAppSubtitle = homePrefs.weatherAppKey
+                                                                ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
+                                                                ?: stringResource(R.string.settings_system_default),
+                                    onShowWeatherChange = { enabled ->
+                                                                scope.launch { prefsRepository.setShowWeather(enabled) }
+                                                            },
+                                    onOpenWeatherTempUnitDialog = { showWeatherTempUnitDialog = true },
+                                    onOpenWeatherAppPicker = { showWeatherAppPicker = true },
+                                    selectedBottomBarMode = selectedBottomBarMode,
+                                    quickButtonSubtitle = quickButtonSubtitle,
+                                    onOpenBottomBarDialog = { showBottomBarDialog = true },
+                                    onOpenEditQuickButton = { showEditQuickButton = true },
+                                )
+                            }
 
-                        SettingsDestination.NAVIGATION_AND_SEARCH -> {
-                            val quickButtonTap = homePrefs.resolvedQuickButtonTap
-                            val quickButtonSwipeUp = homePrefs.resolvedQuickButtonSwipeUp
-                            val quickButtonLongPress = homePrefs.resolvedQuickButtonLongPress
-                            val quickButtonTapLabel = formatQuickButtonActionLabel(quickButtonTap, appList)
-                            val quickButtonSwipeLabel = formatQuickButtonActionLabel(quickButtonSwipeUp, appList)
-                            val quickButtonLongPressLabel = formatQuickButtonActionLabel(quickButtonLongPress, appList)
-                            val quickButtonParts = buildList {
-                                if (quickButtonTap != QuickButtonAction.None) add(quickButtonTapLabel)
-                                if (quickButtonSwipeUp != QuickButtonAction.None) add("↑ $quickButtonSwipeLabel")
-                                if (
-                                    quickButtonLongPress != QuickButtonAction.None &&
-                                    quickButtonLongPress != QuickButtonAction.EditQuickButton
-                                ) {
-                                    add(quickButtonLongPressLabel)
-                                }
-                            }
-                            val quickButtonSubtitle = if (!homePrefs.showQuickButton || quickButtonParts.isEmpty()) {
-                                stringResource(R.string.settings_off)
-                            } else {
-                                quickButtonParts.joinToString(" · ")
-                            }
-                            NavigationAndSearchSettingsContent(
+                            SettingsDestination.APPS -> AppDrawerSettingsContent(
+                                homePrefs = homePrefs,
+                                onOpenDrawerFoldersModeDialog = { showDrawerFoldersModeDialog = true },
+                                onOpenFolderIconStyleDialog = { showFolderIconStyleDialog = true },
+                                onOpenFolderOpenStyleDialog = { showFolderOpenStyleDialog = true },
+                                hiddenAppsCount = hiddenApps.size,
+                                onOpenHiddenApps = { showHiddenApps = true },
+                                onLeftHandModeChange = { enabled ->
+                                                                scope.launch { prefsRepository.setLeftHandMode(enabled) }
+                                                            },
+                                onAlphabetOnBothSidesChange = { enabled ->
+                                                                scope.launch { prefsRepository.setAlphabetOnBothSides(enabled) }
+                                                            },
+                                onAlphabetRightSideOnlyChange = { enabled ->
+                                                                scope.launch { prefsRepository.setAlphabetRightSideOnly(enabled) }
+                                                            },
+                                onAlphabetEdgeSizeChangeFinished = { sizeDp ->
+                                                                scope.launch { prefsRepository.setAlphabetEdgeSizeDp(sizeDp) }
+                                                            },
+                                onShowAlphabetOnHomeChange = { enabled ->
+                                                                scope.launch { prefsRepository.setShowAlphabetOnHome(enabled) }
+                                                            },
+                                onAlphabetPosChangeFinished = { percent ->
+                                                                scope.launch { prefsRepository.setAlphabetRailPositionPercent(percent) }
+                                                            },
+                            )
+
+                            SettingsDestination.SEARCH -> SearchAndGestureSettingsContent(
                                 homePrefs = homePrefs,
                                 selectedBottomBarMode = selectedBottomBarMode,
                                 selectedWebSearchEngine = selectedWebSearchEngine,
                                 selectedAssistantSearchEngine = selectedAssistantSearchEngine,
                                 isContactsGranted = isContactsGranted,
-                                quickButtonSubtitle = quickButtonSubtitle,
                                 isAccessibilityEnabled = isAccessibilityEnabled,
                                 accessibilityMissing = accessibilityMissing,
-                                hiddenAppsCount = hiddenApps.size,
-                                onOpenBottomBarDialog = { showBottomBarDialog = true },
                                 assistantAppSubtitle = homePrefs.assistantAppKey
-                                    ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
-                                    ?: selectedAssistantSearchEngine.label,
+                                                                ?.let { key -> appList.firstOrNull { it.appKey == key }?.appLabel ?: key.substringBefore('|') }
+                                                                ?: selectedAssistantSearchEngine.label,
                                 onOpenAssistantAppPicker = { showAssistantAppPicker = true },
                                 onSearchWebChange = { enabled ->
-                                    scope.launch { prefsRepository.setSearchWeb(enabled) }
-                                },
+                                                                scope.launch { prefsRepository.setSearchWeb(enabled) }
+                                                            },
                                 onOpenSearchEngineDialog = { showSearchEngineDialog = true },
                                 onSearchAssistantChange = { enabled ->
-                                    scope.launch { prefsRepository.setSearchAssistant(enabled) }
-                                },
+                                                                scope.launch { prefsRepository.setSearchAssistant(enabled) }
+                                                            },
                                 onOpenAssistantSearchEngineDialog = { showAssistantSearchEngineDialog = true },
                                 onSearchContactsChange = { enabled ->
-                                    if (enabled && !isContactsGranted) {
-                                        contactsPermLauncher.launch(Manifest.permission.READ_CONTACTS)
-                                    } else {
-                                        scope.launch { prefsRepository.setSearchContacts(enabled) }
-                                    }
-                                },
+                                                                if (enabled && !isContactsGranted) {
+                                                                    contactsPermLauncher.launch(Manifest.permission.READ_CONTACTS)
+                                                                } else {
+                                                                    scope.launch { prefsRepository.setSearchContacts(enabled) }
+                                                                }
+                                                            },
                                 swipeSubtitle = { direction ->
-                                    formatQuickButtonActionLabel(homePrefs.resolvedSwipe(direction), appList)
-                                },
+                                                                formatQuickButtonActionLabel(homePrefs.resolvedSwipe(direction), appList)
+                                                            },
                                 onEditSwipe = { direction -> editingSwipeDirection = direction },
-                                onOpenEditQuickButton = { showEditQuickButton = true },
                                 onDoubleTapToLockChange = { enabled ->
-                                    scope.launch { prefsRepository.setDoubleTapToLock(enabled) }
-                                    if (enabled && !isAccessibilityEnabled) {
-                                        showAccessibilityDisclosure = true
-                                    }
-                                },
+                                                                scope.launch { prefsRepository.setDoubleTapToLock(enabled) }
+                                                                if (enabled && !isAccessibilityEnabled) {
+                                                                    showAccessibilityDisclosure = true
+                                                                }
+                                                            },
                                 onOpenAccessibilityDisclosure = { showAccessibilityDisclosure = true },
-                                onOpenHiddenApps = { showHiddenApps = true },
-                                onLeftHandModeChange = { enabled ->
-                                    scope.launch { prefsRepository.setLeftHandMode(enabled) }
-                                },
-                                onAlphabetOnBothSidesChange = { enabled ->
-                                    scope.launch { prefsRepository.setAlphabetOnBothSides(enabled) }
-                                },
-                                onAlphabetRightSideOnlyChange = { enabled ->
-                                    scope.launch { prefsRepository.setAlphabetRightSideOnly(enabled) }
-                                },
-                                onAlphabetEdgeSizeChangeFinished = { sizeDp ->
-                                    scope.launch { prefsRepository.setAlphabetEdgeSizeDp(sizeDp) }
-                                },
-                                onShowAlphabetOnHomeChange = { enabled ->
-                                    scope.launch { prefsRepository.setShowAlphabetOnHome(enabled) }
-                                },
-                                onAlphabetPosChangeFinished = { percent ->
-                                    scope.launch { prefsRepository.setAlphabetRailPositionPercent(percent) }
-                                },
                             )
-                        }
 
-                        SettingsDestination.SYSTEM_AND_BACKUP -> SystemAndBackupSettingsContent(
-                            selectedLanguageLabel = selectedLanguageLabel,
-                            onExportBackup = { showExportBackup = true },
-                            onImportBackup = {
-                                // Some file managers label .json files as plain text or binary.
-                                importLauncher.launch(
-                                    arrayOf("application/json", "text/plain", "application/octet-stream"),
-                                )
-                            },
-                            onRefreshApps = {
-                                scope.launch {
-                                    val count = viewModel.refreshAppsAndClearIconCache()
-                                    context.showToast(resources.getString(R.string.toast_apps_refreshed, count))
-                                }
-                            },
-                            onOpenDefaultLauncher = {
-                                viewModel.markForceRefreshOnNextResume()
-                                context.openDefaultLauncherSettings()
-                            },
-                            onOpenLanguageDialog = { showLanguageDialog = true },
-                        )
+                            SettingsDestination.NOTIFICATIONS -> NotificationSettingsContent(
+                                homePrefs = homePrefs,
+                                onOpenNotificationSettings = { context.openNotificationSettings() },
+                                notifAccessMissing = notifAccessMissing,
+                                onOpenNotifAccess = { MediaNotificationListener.openSettings(context) },
+                                onShowNotificationPreviewsChange = { enabled ->
+                                                            scope.launch { prefsRepository.setShowNotificationPreviews(enabled) }
+                                                        },
+                                onOpenInlineNotificationsDialog = {
+                                                            showInlineNotificationsDialog = true
+                                                        },
+                            )
+
+                            SettingsDestination.SYSTEM -> SystemSettingsContent(
+                                onOpenLockScreenSettings = { context.openLockScreenSettings() },
+                                selectedLanguageLabel = selectedLanguageLabel,
+                                onExportBackup = { showExportBackup = true },
+                                onImportBackup = {
+                                                            // Some file managers label .json files as plain text or binary.
+                                                            importLauncher.launch(
+                                                                arrayOf("application/json", "text/plain", "application/octet-stream"),
+                                                            )
+                                                        },
+                                onRefreshApps = {
+                                                            scope.launch {
+                                                                val count = viewModel.refreshAppsAndClearIconCache()
+                                                                context.showToast(resources.getString(R.string.toast_apps_refreshed, count))
+                                                            }
+                                                        },
+                                onOpenDefaultLauncher = {
+                                                            viewModel.markForceRefreshOnNextResume()
+                                                            context.openDefaultLauncherSettings()
+                                                        },
+                                onOpenLanguageDialog = { showLanguageDialog = true },
+                            )
 
                         SettingsDestination.CLOCK -> Unit
                     }

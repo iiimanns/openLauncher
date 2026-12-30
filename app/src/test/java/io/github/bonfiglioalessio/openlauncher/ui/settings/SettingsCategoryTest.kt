@@ -8,14 +8,16 @@ import org.junit.Test
 class SettingsCategoryTest {
 
     @Test
-    fun `categories are ordered into four distinct groups with unique resources`() {
+    fun `categories are ordered into six distinct groups with unique resources`() {
         val entries = SettingsCategory.entries
         assertEquals(
             listOf(
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.HOME,
-                SettingsCategory.NAVIGATION_AND_SEARCH,
-                SettingsCategory.SYSTEM_AND_BACKUP,
+                SettingsCategory.APPS,
+                SettingsCategory.SEARCH,
+                SettingsCategory.NOTIFICATIONS,
+                SettingsCategory.SYSTEM,
             ),
             entries,
         )
@@ -38,9 +40,9 @@ class SettingsCategoryTest {
     }
 
     @Test
-    fun `needsAttention flags only Home when notification access is missing`() {
+    fun `needsAttention flags only Notifications when notification access is missing`() {
         assertTrue(
-            SettingsCategory.HOME.needsAttention(
+            SettingsCategory.NOTIFICATIONS.needsAttention(
                 notifAccessMissing = true,
                 accessibilityMissing = false,
                 contactsPermissionMissing = false,
@@ -54,14 +56,14 @@ class SettingsCategoryTest {
             ),
         )
         assertFalse(
-            SettingsCategory.NAVIGATION_AND_SEARCH.needsAttention(
+            SettingsCategory.SEARCH.needsAttention(
                 notifAccessMissing = true,
                 accessibilityMissing = false,
                 contactsPermissionMissing = false,
             ),
         )
         assertFalse(
-            SettingsCategory.SYSTEM_AND_BACKUP.needsAttention(
+            SettingsCategory.SYSTEM.needsAttention(
                 notifAccessMissing = true,
                 accessibilityMissing = true,
                 contactsPermissionMissing = true,
@@ -70,16 +72,16 @@ class SettingsCategoryTest {
     }
 
     @Test
-    fun `needsAttention flags Navigation and Search when accessibility or contacts permission is missing`() {
+    fun `needsAttention flags Search when accessibility or contacts permission is missing`() {
         assertTrue(
-            SettingsCategory.NAVIGATION_AND_SEARCH.needsAttention(
+            SettingsCategory.SEARCH.needsAttention(
                 notifAccessMissing = false,
                 accessibilityMissing = true,
                 contactsPermissionMissing = false,
             ),
         )
         assertTrue(
-            SettingsCategory.NAVIGATION_AND_SEARCH.needsAttention(
+            SettingsCategory.SEARCH.needsAttention(
                 notifAccessMissing = false,
                 accessibilityMissing = false,
                 contactsPermissionMissing = true,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -112,159 +113,6 @@ internal fun SettingsHubContent(
         )
     }
     SettingsFooter(homePrefs, onOpenSupport)
-}
-
-@Composable
-internal fun AppearanceSettingsContent(
-    homePrefs: HomePrefs,
-    themeMode: ThemeMode,
-    selectedPackLabel: String,
-    selectedClockStyle: ClockStyle,
-    selectedClockFontLabel: String,
-    selectedClockFormat: ClockFormat,
-    selectedAppFontLabel: String,
-    onOpenThemeDialog: () -> Unit,
-    onDynamicColorChange: (Boolean) -> Unit,
-    onOpenIconPackDialog: () -> Unit,
-    onOpenClockDialog: () -> Unit,
-    onOpenAppFontDialog: () -> Unit,
-    onTextScaleChangeFinished: (Int) -> Unit,
-    onSeparateTextSizesChange: (Boolean) -> Unit,
-    onHomeTextSpChangeFinished: (Int) -> Unit,
-    onDrawerTextSpChangeFinished: (Int) -> Unit,
-    onOpenWallpaperPicker: () -> Unit,
-    onOpenLockScreenSettings: () -> Unit,
-    onOpenNotificationSettings: () -> Unit,
-    onWallpaperDimChangeFinished: (Int) -> Unit,
-    onHideStatusBarChange: (Boolean) -> Unit,
-    onHideNavBarChange: (Boolean) -> Unit,
-) {
-    var textScaleSlider by remember(homePrefs.textSizeScale) {
-        mutableFloatStateOf(homePrefs.textSizeScale)
-    }
-    var homeTextSpSlider by remember(homePrefs.homeTextSizeSp) {
-        mutableFloatStateOf(homePrefs.homeTextSizeSp.toFloat())
-    }
-    var drawerTextSpSlider by remember(homePrefs.drawerTextSizeSp) {
-        mutableFloatStateOf(homePrefs.drawerTextSizeSp.toFloat())
-    }
-    var wallpaperDimSlider by remember(homePrefs.wallpaperDimPercent) {
-        mutableFloatStateOf(homePrefs.wallpaperDimPercent.toFloat())
-    }
-
-    SectionHeader(stringResource(R.string.settings_subsection_style))
-    SettingsAction(
-        title = stringResource(R.string.settings_theme),
-        subtitle = themeModeLabel(themeMode),
-        onClick = onOpenThemeDialog,
-    )
-    if (supportsDynamicColor()) {
-        SettingsToggle(
-            title = stringResource(R.string.settings_dynamic_color),
-            subtitle = stringResource(R.string.settings_dynamic_color_desc),
-            checked = homePrefs.dynamicColor,
-            onCheckedChange = onDynamicColorChange,
-        )
-    }
-    SettingsAction(
-        title = stringResource(R.string.settings_icon_pack),
-        subtitle = selectedPackLabel,
-        onClick = onOpenIconPackDialog,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_clock_title),
-        subtitle = if (homePrefs.showClock) {
-            "${stringResource(selectedClockStyle.labelRes)} · $selectedClockFontLabel · ${
-                stringResource(selectedClockFormat.labelRes)
-            }"
-        } else {
-            stringResource(R.string.clock_hidden)
-        },
-        onClick = onOpenClockDialog,
-    )
-    HeaderPersonalSettings()
-    BackgroundBlurSetting()
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_subsection_text))
-    SettingsAction(
-        title = stringResource(R.string.settings_app_font),
-        subtitle = selectedAppFontLabel,
-        onClick = onOpenAppFontDialog,
-    )
-    SettingsSliderRow(
-        title = stringResource(R.string.settings_text_size),
-        valueLabel = "${(textScaleSlider * 100).roundToInt()}%",
-        value = textScaleSlider,
-        onValueChange = { textScaleSlider = it },
-        onValueChangeFinished = { onTextScaleChangeFinished((textScaleSlider * 100).roundToInt()) },
-        valueRange = MIN_TEXT_SCALE_PERCENT / 100f..MAX_TEXT_SCALE_PERCENT / 100f,
-        steps = (MAX_TEXT_SCALE_PERCENT - MIN_TEXT_SCALE_PERCENT) / 5 - 1,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_separate_text_sizes),
-        subtitle = stringResource(R.string.settings_separate_text_sizes_desc),
-        checked = homePrefs.separateTextSizes,
-        onCheckedChange = onSeparateTextSizesChange,
-    )
-    if (homePrefs.separateTextSizes) {
-        TextSizeSpSlider(
-            title = stringResource(R.string.settings_home_text_size),
-            value = homeTextSpSlider,
-            onValueChange = { homeTextSpSlider = it },
-            onValueChangeFinished = { onHomeTextSpChangeFinished(homeTextSpSlider.roundToInt()) },
-        )
-        TextSizeSpSlider(
-            title = stringResource(R.string.settings_drawer_text_size),
-            value = drawerTextSpSlider,
-            onValueChange = { drawerTextSpSlider = it },
-            onValueChangeFinished = { onDrawerTextSpChangeFinished(drawerTextSpSlider.roundToInt()) },
-        )
-    }
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_subsection_screen))
-    SettingsAction(
-        title = stringResource(R.string.settings_wallpaper),
-        subtitle = stringResource(R.string.settings_wallpaper_desc),
-        onClick = onOpenWallpaperPicker,
-    )
-    val dimRounded = wallpaperDimSlider.roundToInt()
-    SettingsSliderRow(
-        title = stringResource(R.string.settings_wallpaper_dim),
-        valueLabel = if (dimRounded == 0) stringResource(R.string.settings_off) else "$dimRounded%",
-        subtitle = stringResource(R.string.settings_wallpaper_dim_desc),
-        value = wallpaperDimSlider,
-        onValueChange = { wallpaperDimSlider = it },
-        onValueChangeFinished = { onWallpaperDimChangeFinished(wallpaperDimSlider.roundToInt()) },
-        valueRange = 0f..70f,
-        steps = 13,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_hide_status_bar),
-        subtitle = stringResource(R.string.settings_hide_status_bar_desc),
-        checked = homePrefs.hideStatusBar,
-        onCheckedChange = onHideStatusBarChange,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_hide_nav_bar),
-        subtitle = stringResource(R.string.settings_hide_nav_bar_desc),
-        checked = homePrefs.hideNavBar,
-        onCheckedChange = onHideNavBarChange,
-    )
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_subsection_system_settings))
-    SettingsAction(
-        title = stringResource(R.string.settings_lock_screen),
-        subtitle = stringResource(R.string.settings_opens_system_settings),
-        onClick = onOpenLockScreenSettings,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_system_notifications),
-        subtitle = stringResource(R.string.settings_opens_system_settings),
-        onClick = onOpenNotificationSettings,
-    )
 }
 
 @Composable
@@ -570,12 +418,146 @@ internal fun ClockSettingsContent(
     }
 }
 
+@StringRes
+internal fun homeSwipeTitleRes(direction: HomeSwipeDirection): Int = when (direction) {
+    HomeSwipeDirection.UP -> R.string.settings_swipe_up
+    HomeSwipeDirection.DOWN -> R.string.settings_swipe_down
+    HomeSwipeDirection.LEFT -> R.string.settings_swipe_left
+    HomeSwipeDirection.RIGHT -> R.string.settings_swipe_right
+}
+
+@Composable
+internal fun AppearanceSettingsContent(
+    homePrefs: HomePrefs,
+    themeMode: ThemeMode,
+    selectedPackLabel: String,
+    selectedAppFontLabel: String,
+    onOpenThemeDialog: () -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
+    onOpenIconPackDialog: () -> Unit,
+    onOpenAppFontDialog: () -> Unit,
+    onTextScaleChangeFinished: (Int) -> Unit,
+    onSeparateTextSizesChange: (Boolean) -> Unit,
+    onHomeTextSpChangeFinished: (Int) -> Unit,
+    onDrawerTextSpChangeFinished: (Int) -> Unit,
+    onOpenWallpaperPicker: () -> Unit,
+    onWallpaperDimChangeFinished: (Int) -> Unit,
+    onHideStatusBarChange: (Boolean) -> Unit,
+    onHideNavBarChange: (Boolean) -> Unit,
+) {
+    var textScaleSlider by remember(homePrefs.textSizeScale) {
+        mutableFloatStateOf(homePrefs.textSizeScale)
+    }
+    var homeTextSpSlider by remember(homePrefs.homeTextSizeSp) {
+        mutableFloatStateOf(homePrefs.homeTextSizeSp.toFloat())
+    }
+    var drawerTextSpSlider by remember(homePrefs.drawerTextSizeSp) {
+        mutableFloatStateOf(homePrefs.drawerTextSizeSp.toFloat())
+    }
+    var wallpaperDimSlider by remember(homePrefs.wallpaperDimPercent) {
+        mutableFloatStateOf(homePrefs.wallpaperDimPercent.toFloat())
+    }
+
+    SettingsGroup(stringResource(R.string.settings_theme)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_theme),
+            subtitle = themeModeLabel(themeMode),
+            onClick = onOpenThemeDialog,
+        )
+        if (supportsDynamicColor()) {
+            SettingsToggle(
+                title = stringResource(R.string.settings_dynamic_color),
+                subtitle = stringResource(R.string.settings_dynamic_color_desc),
+                checked = homePrefs.dynamicColor,
+                onCheckedChange = onDynamicColorChange,
+            )
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_subsection_text)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_app_font),
+            subtitle = selectedAppFontLabel,
+            onClick = onOpenAppFontDialog,
+        )
+        SettingsSliderRow(
+            title = stringResource(R.string.settings_text_size),
+            valueLabel = "${(textScaleSlider * 100).roundToInt()}%",
+            value = textScaleSlider,
+            onValueChange = { textScaleSlider = it },
+            onValueChangeFinished = { onTextScaleChangeFinished((textScaleSlider * 100).roundToInt()) },
+            valueRange = MIN_TEXT_SCALE_PERCENT / 100f..MAX_TEXT_SCALE_PERCENT / 100f,
+            steps = (MAX_TEXT_SCALE_PERCENT - MIN_TEXT_SCALE_PERCENT) / 5 - 1,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.settings_separate_text_sizes),
+            subtitle = stringResource(R.string.settings_separate_text_sizes_desc),
+            checked = homePrefs.separateTextSizes,
+            onCheckedChange = onSeparateTextSizesChange,
+        )
+        if (homePrefs.separateTextSizes) {
+            TextSizeSpSlider(
+                title = stringResource(R.string.settings_home_text_size),
+                value = homeTextSpSlider,
+                onValueChange = { homeTextSpSlider = it },
+                onValueChangeFinished = { onHomeTextSpChangeFinished(homeTextSpSlider.roundToInt()) },
+            )
+            TextSizeSpSlider(
+                title = stringResource(R.string.settings_drawer_text_size),
+                value = drawerTextSpSlider,
+                onValueChange = { drawerTextSpSlider = it },
+                onValueChangeFinished = { onDrawerTextSpChangeFinished(drawerTextSpSlider.roundToInt()) },
+            )
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_group_wallpaper)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_wallpaper),
+            subtitle = stringResource(R.string.settings_wallpaper_desc),
+            onClick = onOpenWallpaperPicker,
+        )
+        val dimRounded = wallpaperDimSlider.roundToInt()
+        SettingsSliderRow(
+            title = stringResource(R.string.settings_wallpaper_dim),
+            valueLabel = if (dimRounded == 0) stringResource(R.string.settings_off) else "$dimRounded%",
+            subtitle = stringResource(R.string.settings_wallpaper_dim_desc),
+            value = wallpaperDimSlider,
+            onValueChange = { wallpaperDimSlider = it },
+            onValueChangeFinished = { onWallpaperDimChangeFinished(wallpaperDimSlider.roundToInt()) },
+            valueRange = 0f..70f,
+            steps = 13,
+        )
+        BackgroundBlurSetting()
+        SettingsToggle(
+            title = stringResource(R.string.settings_hide_status_bar),
+            subtitle = stringResource(R.string.settings_hide_status_bar_desc),
+            checked = homePrefs.hideStatusBar,
+            onCheckedChange = onHideStatusBarChange,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.settings_hide_nav_bar),
+            subtitle = stringResource(R.string.settings_hide_nav_bar_desc),
+            checked = homePrefs.hideNavBar,
+            onCheckedChange = onHideNavBarChange,
+        )
+    }
+    SettingsGroup(stringResource(R.string.settings_group_icons)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_icon_pack),
+            subtitle = selectedPackLabel,
+            onClick = onOpenIconPackDialog,
+        )
+    }
+}
+
 @Composable
 internal fun HomeSettingsContent(
     homePrefs: HomePrefs,
+    selectedClockStyle: ClockStyle,
+    selectedClockFontLabel: String,
+    selectedClockFormat: ClockFormat,
+    onOpenClockDialog: () -> Unit,
     focusWeather: Boolean = false,
     homeItemsCount: Int,
-    notifAccessMissing: Boolean,
     isCalendarGranted: Boolean,
     shownCalendarCount: Int,
     totalCalendarCount: Int,
@@ -583,9 +565,6 @@ internal fun HomeSettingsContent(
     onOpenFavoritesDisplayModeDialog: () -> Unit,
     onOpenFavoritesSpacingDialog: () -> Unit,
     onShowFavoritesOnHomeChange: (Boolean) -> Unit,
-    onOpenDrawerFoldersModeDialog: () -> Unit,
-    onOpenFolderIconStyleDialog: () -> Unit,
-    onOpenFolderOpenStyleDialog: () -> Unit,
     onShowHomeWidgetsChange: (Boolean) -> Unit,
     onOpenEditWidgets: () -> Unit,
     onOpenEditQuickChips: () -> Unit,
@@ -599,9 +578,10 @@ internal fun HomeSettingsContent(
     onShowWeatherChange: (Boolean) -> Unit,
     onOpenWeatherTempUnitDialog: () -> Unit,
     onOpenWeatherAppPicker: () -> Unit,
-    onOpenNotifAccess: () -> Unit,
-    onShowNotificationPreviewsChange: (Boolean) -> Unit,
-    onOpenInlineNotificationsDialog: () -> Unit,
+    selectedBottomBarMode: BottomBarMode,
+    quickButtonSubtitle: String,
+    onOpenBottomBarDialog: () -> Unit,
+    onOpenEditQuickButton: () -> Unit,
 ) {
     val weatherBringIntoView = remember { BringIntoViewRequester() }
     LaunchedEffect(focusWeather) {
@@ -610,206 +590,170 @@ internal fun HomeSettingsContent(
             weatherBringIntoView.bringIntoView()
         }
     }
-    SectionHeader(stringResource(R.string.settings_section_favorites))
-    SettingsToggle(
-        title = stringResource(R.string.settings_show_favorites_on_home),
-        subtitle = stringResource(R.string.settings_show_favorites_on_home_desc),
-        checked = homePrefs.showFavoritesOnHome,
-        onCheckedChange = onShowFavoritesOnHomeChange,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_manage_favorites),
-        subtitle = pluralStringResource(
-            R.plurals.settings_favorites_count,
-            homeItemsCount,
-            homeItemsCount,
-        ),
-        onClick = onOpenEditFavorites,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_favorites_display_mode),
-        subtitle = favoritesDisplayModeLabel(homePrefs.resolvedFavoritesDisplayMode),
-        onClick = onOpenFavoritesDisplayModeDialog,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_favorites_spacing),
-        subtitle = favoritesSpacingLabel(homePrefs.resolvedFavoritesSpacing),
-        onClick = onOpenFavoritesSpacingDialog,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_drawer_folders),
-        subtitle = drawerFoldersModeLabel(homePrefs.resolvedDrawerFoldersMode),
-        onClick = onOpenDrawerFoldersModeDialog,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_folder_icon_style),
-        subtitle = folderIconStyleLabel(homePrefs.resolvedFolderIconStyle),
-        onClick = onOpenFolderIconStyleDialog,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_folder_open_style),
-        subtitle = folderOpenStyleLabel(homePrefs.resolvedFolderOpenStyle),
-        onClick = onOpenFolderOpenStyleDialog,
-    )
-    FrameShapeSetting()
 
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_section_home_widgets))
-    SettingsToggle(
-        title = stringResource(R.string.settings_show_home_widgets),
-        subtitle = stringResource(R.string.settings_show_home_widgets_desc),
-        checked = homePrefs.showHomeWidgets,
-        onCheckedChange = onShowHomeWidgetsChange,
-    )
-    if (!isCalendarGranted) {
+    SettingsGroup(stringResource(R.string.settings_group_header)) {
         SettingsAction(
-            title = stringResource(R.string.settings_calendar_access),
-            subtitle = stringResource(R.string.settings_calendar_not_granted),
-            onClick = onRequestCalendarAccess,
-        )
-    } else {
-        SettingsAction(
-            title = stringResource(R.string.settings_calendars_title),
-            subtitle = when {
-                totalCalendarCount == 0 -> stringResource(R.string.settings_calendar_granted)
-                shownCalendarCount == totalCalendarCount -> pluralStringResource(
-                    R.plurals.settings_calendars_all,
-                    totalCalendarCount,
-                    totalCalendarCount,
-                )
-                shownCalendarCount == 0 -> stringResource(R.string.settings_calendars_none_selected)
-                else -> stringResource(
-                    R.string.settings_calendars_partial,
-                    shownCalendarCount,
-                    totalCalendarCount,
-                )
+            title = stringResource(R.string.settings_clock_title),
+            subtitle = if (homePrefs.showClock) {
+                "${stringResource(selectedClockStyle.labelRes)} · $selectedClockFontLabel · ${
+                    stringResource(selectedClockFormat.labelRes)
+                }"
+            } else {
+                stringResource(R.string.clock_hidden)
             },
-            onClick = onOpenCalendarPicker,
+            onClick = onOpenClockDialog,
         )
+        HeaderPersonalSettings()
     }
-    SettingsAction(
-        title = stringResource(R.string.settings_calendar_app),
-        subtitle = calendarAppSubtitle,
-        onClick = onOpenCalendarAppPicker,
-    )
-    Column(modifier = Modifier.bringIntoViewRequester(weatherBringIntoView)) {
+    SettingsGroup(stringResource(R.string.settings_section_favorites)) {
         SettingsToggle(
-            title = stringResource(R.string.settings_show_weather),
-            subtitle = weatherSubtitle,
-            checked = homePrefs.showWeather,
-            onCheckedChange = onShowWeatherChange,
+            title = stringResource(R.string.settings_show_favorites_on_home),
+            subtitle = stringResource(R.string.settings_show_favorites_on_home_desc),
+            checked = homePrefs.showFavoritesOnHome,
+            onCheckedChange = onShowFavoritesOnHomeChange,
         )
-        if (homePrefs.showWeather) {
+        SettingsAction(
+            title = stringResource(R.string.settings_manage_favorites),
+            subtitle = pluralStringResource(
+                R.plurals.settings_favorites_count,
+                homeItemsCount,
+                homeItemsCount,
+            ),
+            onClick = onOpenEditFavorites,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_favorites_display_mode),
+            subtitle = favoritesDisplayModeLabel(homePrefs.resolvedFavoritesDisplayMode),
+            onClick = onOpenFavoritesDisplayModeDialog,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_favorites_spacing),
+            subtitle = favoritesSpacingLabel(homePrefs.resolvedFavoritesSpacing),
+            onClick = onOpenFavoritesSpacingDialog,
+        )
+        FrameShapeSetting()
+    }
+    SettingsGroup(stringResource(R.string.settings_group_weather_calendar)) {
+        SettingsToggle(
+            title = stringResource(R.string.settings_show_home_widgets),
+            subtitle = stringResource(R.string.settings_show_home_widgets_desc),
+            checked = homePrefs.showHomeWidgets,
+            onCheckedChange = onShowHomeWidgetsChange,
+        )
+        if (!isCalendarGranted) {
             SettingsAction(
-                title = stringResource(R.string.settings_weather_unit),
-                subtitle = weatherTempUnitLabel(homePrefs.resolvedWeatherTempUnit),
-                onClick = onOpenWeatherTempUnitDialog,
+                title = stringResource(R.string.settings_calendar_access),
+                subtitle = stringResource(R.string.settings_calendar_not_granted),
+                onClick = onRequestCalendarAccess,
             )
+        } else {
             SettingsAction(
-                title = stringResource(R.string.settings_weather_app),
-                subtitle = weatherAppSubtitle,
-                onClick = onOpenWeatherAppPicker,
+                title = stringResource(R.string.settings_calendars_title),
+                subtitle = when {
+                    totalCalendarCount == 0 -> stringResource(R.string.settings_calendar_granted)
+                    shownCalendarCount == totalCalendarCount -> pluralStringResource(
+                        R.plurals.settings_calendars_all,
+                        totalCalendarCount,
+                        totalCalendarCount,
+                    )
+                    shownCalendarCount == 0 -> stringResource(R.string.settings_calendars_none_selected)
+                    else -> stringResource(
+                        R.string.settings_calendars_partial,
+                        shownCalendarCount,
+                        totalCalendarCount,
+                    )
+                },
+                onClick = onOpenCalendarPicker,
             )
         }
-    }
-    val carouselHeightPreset = WidgetCarouselHeight.fromId(homePrefs.widgetCarouselHeight)
-    val carouselHeightLabel = stringResource(widgetHeightLabelRes(carouselHeightPreset))
-    SettingsAction(
-        title = stringResource(R.string.settings_widget_carousel),
-        subtitle = if (homePrefs.homeWidgets.isEmpty()) {
-            stringResource(R.string.settings_widget_carousel_empty)
-        } else {
-            pluralStringResource(
-                R.plurals.settings_widget_carousel_summary,
-                homePrefs.homeWidgets.size,
-                homePrefs.homeWidgets.size,
-                carouselHeightLabel,
-            )
-        },
-        onClick = onOpenEditWidgets,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_quick_chips_title),
-        subtitle = if (!homePrefs.showQuickChips) {
-            stringResource(R.string.settings_off)
-        } else {
-            pluralStringResource(
-                R.plurals.settings_quick_chips_on_summary,
-                homePrefs.quickChips.size,
-                homePrefs.quickChips.size,
-            )
-        },
-        onClick = onOpenEditQuickChips,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_media_widget),
-        subtitle = stringResource(R.string.settings_media_widget_desc),
-        checked = homePrefs.showMediaWidget,
-        onCheckedChange = onShowMediaWidgetChange,
-    )
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_section_notifications))
-    if (notifAccessMissing) {
         SettingsAction(
-            title = stringResource(R.string.settings_enable_notif_access),
-            subtitle = stringResource(R.string.settings_enable_notif_access_hub_desc),
-            onClick = onOpenNotifAccess,
+            title = stringResource(R.string.settings_calendar_app),
+            subtitle = calendarAppSubtitle,
+            onClick = onOpenCalendarAppPicker,
+        )
+        Column(modifier = Modifier.bringIntoViewRequester(weatherBringIntoView)) {
+            SettingsToggle(
+                title = stringResource(R.string.settings_show_weather),
+                subtitle = weatherSubtitle,
+                checked = homePrefs.showWeather,
+                onCheckedChange = onShowWeatherChange,
+            )
+            if (homePrefs.showWeather) {
+                SettingsAction(
+                    title = stringResource(R.string.settings_weather_unit),
+                    subtitle = weatherTempUnitLabel(homePrefs.resolvedWeatherTempUnit),
+                    onClick = onOpenWeatherTempUnitDialog,
+                )
+                SettingsAction(
+                    title = stringResource(R.string.settings_weather_app),
+                    subtitle = weatherAppSubtitle,
+                    onClick = onOpenWeatherAppPicker,
+                )
+            }
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_group_widgets_media)) {
+        val carouselHeightPreset = WidgetCarouselHeight.fromId(homePrefs.widgetCarouselHeight)
+        val carouselHeightLabel = stringResource(widgetHeightLabelRes(carouselHeightPreset))
+        SettingsAction(
+            title = stringResource(R.string.settings_widget_carousel),
+            subtitle = if (homePrefs.homeWidgets.isEmpty()) {
+                stringResource(R.string.settings_widget_carousel_empty)
+            } else {
+                pluralStringResource(
+                    R.plurals.settings_widget_carousel_summary,
+                    homePrefs.homeWidgets.size,
+                    homePrefs.homeWidgets.size,
+                    carouselHeightLabel,
+                )
+            },
+            onClick = onOpenEditWidgets,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.settings_media_widget),
+            subtitle = stringResource(R.string.settings_media_widget_desc),
+            checked = homePrefs.showMediaWidget,
+            onCheckedChange = onShowMediaWidgetChange,
         )
     }
-    SettingsToggle(
-        title = stringResource(R.string.settings_notif_badges),
-        subtitle = stringResource(R.string.settings_notif_badges_desc),
-        checked = homePrefs.showNotificationPreviews,
-        onCheckedChange = onShowNotificationPreviewsChange,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_inline_notif_title),
-        subtitle = formatInlineNotificationsSummary(
-            favorites = homePrefs.inlineNotificationsFavorites,
-            folders = homePrefs.inlineNotificationsFolders,
-            appList = homePrefs.inlineNotificationsAppList,
-            favoritesLabel = stringResource(R.string.settings_inline_notif_favorites),
-            foldersLabel = stringResource(R.string.settings_inline_notif_folders),
-            appListLabel = stringResource(R.string.settings_inline_notif_app_list),
-            offLabel = stringResource(R.string.settings_off),
-        ),
-        onClick = onOpenInlineNotificationsDialog,
-    )
-}
-
-@StringRes
-internal fun homeSwipeTitleRes(direction: HomeSwipeDirection): Int = when (direction) {
-    HomeSwipeDirection.UP -> R.string.settings_swipe_up
-    HomeSwipeDirection.DOWN -> R.string.settings_swipe_down
-    HomeSwipeDirection.LEFT -> R.string.settings_swipe_left
-    HomeSwipeDirection.RIGHT -> R.string.settings_swipe_right
+    SettingsGroup(stringResource(R.string.settings_group_bottom)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_bottom_bar),
+            subtitle = when (selectedBottomBarMode) {
+                BottomBarMode.NONE -> stringResource(R.string.bottom_bar_off)
+                BottomBarMode.SEARCH -> stringResource(R.string.bottom_bar_search)
+                BottomBarMode.GEMINI -> stringResource(R.string.bottom_bar_gemini)
+            },
+            onClick = onOpenBottomBarDialog,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_quick_chips_title),
+            subtitle = if (!homePrefs.showQuickChips) {
+                stringResource(R.string.settings_off)
+            } else {
+                pluralStringResource(
+                    R.plurals.settings_quick_chips_on_summary,
+                    homePrefs.quickChips.size,
+                    homePrefs.quickChips.size,
+                )
+            },
+            onClick = onOpenEditQuickChips,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_quick_button_title),
+            subtitle = quickButtonSubtitle,
+            onClick = onOpenEditQuickButton,
+        )
+    }
 }
 
 @Composable
-internal fun NavigationAndSearchSettingsContent(
+internal fun AppDrawerSettingsContent(
     homePrefs: HomePrefs,
-    selectedBottomBarMode: BottomBarMode,
-    selectedWebSearchEngine: WebSearchEngine,
-    selectedAssistantSearchEngine: AssistantSearchEngine,
-    isContactsGranted: Boolean,
-    quickButtonSubtitle: String,
-    isAccessibilityEnabled: Boolean,
-    accessibilityMissing: Boolean,
+    onOpenDrawerFoldersModeDialog: () -> Unit,
+    onOpenFolderIconStyleDialog: () -> Unit,
+    onOpenFolderOpenStyleDialog: () -> Unit,
     hiddenAppsCount: Int,
-    onOpenBottomBarDialog: () -> Unit,
-    assistantAppSubtitle: String,
-    onOpenAssistantAppPicker: () -> Unit,
-    onSearchWebChange: (Boolean) -> Unit,
-    onOpenSearchEngineDialog: () -> Unit,
-    onSearchAssistantChange: (Boolean) -> Unit,
-    onOpenAssistantSearchEngineDialog: () -> Unit,
-    onSearchContactsChange: (Boolean) -> Unit,
-    swipeSubtitle: @Composable (HomeSwipeDirection) -> String,
-    onEditSwipe: (HomeSwipeDirection) -> Unit,
-    onOpenEditQuickButton: () -> Unit,
-    onDoubleTapToLockChange: (Boolean) -> Unit,
-    onOpenAccessibilityDisclosure: () -> Unit,
     onOpenHiddenApps: () -> Unit,
     onLeftHandModeChange: (Boolean) -> Unit,
     onAlphabetOnBothSidesChange: (Boolean) -> Unit,
@@ -825,164 +769,234 @@ internal fun NavigationAndSearchSettingsContent(
         mutableFloatStateOf(homePrefs.alphabetEdgeSizeDp.toFloat())
     }
 
-    SectionHeader(stringResource(R.string.settings_subsection_search))
-    SettingsAction(
-        title = stringResource(R.string.settings_bottom_bar),
-        subtitle = when (selectedBottomBarMode) {
-            BottomBarMode.NONE -> stringResource(R.string.bottom_bar_off)
-            BottomBarMode.SEARCH -> stringResource(R.string.bottom_bar_search)
-            BottomBarMode.GEMINI -> stringResource(R.string.bottom_bar_gemini)
-        },
-        onClick = onOpenBottomBarDialog,
-    )
-    val showAssistantAppSetting = selectedBottomBarMode != BottomBarMode.NONE ||
-        QuickButtonAction.Assistant in homePrefs.gestureActions
-    if (showAssistantAppSetting) {
+    SettingsGroup(stringResource(R.string.settings_group_drawer)) {
+        DrawerPersonalSettings()
         SettingsAction(
-            title = stringResource(R.string.settings_assistant_app),
-            subtitle = assistantAppSubtitle,
-            onClick = onOpenAssistantAppPicker,
-        )
-    }
-    SettingsToggle(
-        title = stringResource(R.string.settings_search_web),
-        subtitle = stringResource(R.string.settings_search_web_desc),
-        checked = homePrefs.searchWeb,
-        onCheckedChange = onSearchWebChange,
-    )
-    val showSearchEngineSetting = homePrefs.searchWeb ||
-        QuickButtonAction.WebSearch in homePrefs.gestureActions
-    if (showSearchEngineSetting) {
-        SettingsAction(
-            title = stringResource(R.string.settings_web_search_engine),
-            subtitle = selectedWebSearchEngine.label,
-            onClick = onOpenSearchEngineDialog,
-        )
-    }
-    SettingsToggle(
-        title = stringResource(R.string.settings_search_assistant),
-        subtitle = stringResource(R.string.settings_search_assistant_desc),
-        checked = homePrefs.searchAssistant,
-        onCheckedChange = onSearchAssistantChange,
-    )
-    if (homePrefs.searchAssistant) {
-        SettingsAction(
-            title = stringResource(R.string.settings_assistant_search_engine),
-            subtitle = selectedAssistantSearchEngine.label,
-            onClick = onOpenAssistantSearchEngineDialog,
-        )
-    }
-    SettingsToggle(
-        title = stringResource(R.string.settings_search_contacts),
-        subtitle = stringResource(
-            if (homePrefs.searchContacts && !isContactsGranted) {
-                R.string.settings_search_contacts_needs_permission
+            title = stringResource(R.string.settings_hidden_apps),
+            subtitle = if (hiddenAppsCount == 0) {
+                stringResource(R.string.settings_hidden_apps_none)
             } else {
-                R.string.settings_search_contacts_desc
+                pluralStringResource(
+                    R.plurals.settings_hidden_apps_count,
+                    hiddenAppsCount,
+                    hiddenAppsCount,
+                )
             },
-        ),
-        checked = homePrefs.searchContacts && isContactsGranted,
-        onCheckedChange = onSearchContactsChange,
-    )
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_section_gestures))
-    HomeSwipeDirection.entries.forEach { direction ->
-        SettingsAction(
-            title = stringResource(homeSwipeTitleRes(direction)),
-            subtitle = swipeSubtitle(direction),
-            onClick = { onEditSwipe(direction) },
+            onClick = onOpenHiddenApps,
         )
     }
-    SettingsAction(
-        title = stringResource(R.string.settings_quick_button_title),
-        subtitle = quickButtonSubtitle,
-        onClick = onOpenEditQuickButton,
-    )
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        SettingsToggle(
-            title = stringResource(R.string.settings_double_tap_lock),
-            subtitle = stringResource(R.string.settings_double_tap_lock_desc),
-            checked = homePrefs.doubleTapToLock,
-            onCheckedChange = onDoubleTapToLockChange,
+    SettingsGroup(stringResource(R.string.drawer_folders_section_title)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_folder_open_style),
+            subtitle = folderOpenStyleLabel(homePrefs.resolvedFolderOpenStyle),
+            onClick = onOpenFolderOpenStyleDialog,
         )
-        if (accessibilityMissing && !isAccessibilityEnabled) {
-            SettingsAction(
-                title = stringResource(R.string.settings_enable_accessibility),
-                subtitle = stringResource(R.string.settings_enable_accessibility_desc),
-                onClick = onOpenAccessibilityDisclosure,
+        SettingsAction(
+            title = stringResource(R.string.settings_folder_icon_style),
+            subtitle = folderIconStyleLabel(homePrefs.resolvedFolderIconStyle),
+            onClick = onOpenFolderIconStyleDialog,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_drawer_folders),
+            subtitle = drawerFoldersModeLabel(homePrefs.resolvedDrawerFoldersMode),
+            onClick = onOpenDrawerFoldersModeDialog,
+        )
+    }
+    SettingsGroup(stringResource(R.string.settings_group_alphabet)) {
+        SettingsToggle(
+            title = stringResource(R.string.settings_show_alphabet_home),
+            subtitle = stringResource(R.string.settings_show_alphabet_home_desc),
+            checked = homePrefs.showAlphabetOnHome,
+            onCheckedChange = onShowAlphabetOnHomeChange,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.settings_alphabet_both_sides),
+            subtitle = stringResource(R.string.settings_alphabet_both_sides_desc),
+            checked = homePrefs.alphabetOnBothSides,
+            onCheckedChange = onAlphabetOnBothSidesChange,
+        )
+        if (homePrefs.alphabetOnBothSides) {
+            SettingsToggle(
+                title = stringResource(R.string.settings_alphabet_right_only),
+                subtitle = stringResource(R.string.settings_alphabet_right_only_desc),
+                checked = homePrefs.alphabetRightSideOnly,
+                onCheckedChange = onAlphabetRightSideOnlyChange,
             )
         }
-    }
-
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_section_drawer))
-    DrawerPersonalSettings()
-    SettingsAction(
-        title = stringResource(R.string.settings_hidden_apps),
-        subtitle = if (hiddenAppsCount == 0) {
-            stringResource(R.string.settings_hidden_apps_none)
-        } else {
-            pluralStringResource(
-                R.plurals.settings_hidden_apps_count,
-                hiddenAppsCount,
-                hiddenAppsCount,
-            )
-        },
-        onClick = onOpenHiddenApps,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_left_hand_mode),
-        subtitle = stringResource(R.string.settings_left_hand_mode_desc),
-        checked = homePrefs.leftHandMode,
-        onCheckedChange = onLeftHandModeChange,
-    )
-    SettingsToggle(
-        title = stringResource(R.string.settings_alphabet_both_sides),
-        subtitle = stringResource(R.string.settings_alphabet_both_sides_desc),
-        checked = homePrefs.alphabetOnBothSides,
-        onCheckedChange = onAlphabetOnBothSidesChange,
-    )
-    if (homePrefs.alphabetOnBothSides) {
         SettingsToggle(
-            title = stringResource(R.string.settings_alphabet_right_only),
-            subtitle = stringResource(R.string.settings_alphabet_right_only_desc),
-            checked = homePrefs.alphabetRightSideOnly,
-            onCheckedChange = onAlphabetRightSideOnlyChange,
+            title = stringResource(R.string.settings_left_hand_mode),
+            subtitle = stringResource(R.string.settings_left_hand_mode_desc),
+            checked = homePrefs.leftHandMode,
+            onCheckedChange = onLeftHandModeChange,
+        )
+        val posRounded = alphabetPosSlider.roundToInt()
+        SettingsSliderRow(
+            title = stringResource(R.string.settings_alphabet_position),
+            valueLabel = "$posRounded%",
+            subtitle = stringResource(R.string.settings_alphabet_position_desc),
+            value = alphabetPosSlider,
+            onValueChange = { alphabetPosSlider = it },
+            onValueChangeFinished = { onAlphabetPosChangeFinished(alphabetPosSlider.roundToInt()) },
+            valueRange = 0f..100f,
+            steps = 19,
+        )
+        val edgeSizeRounded = alphabetEdgeSizeSlider.roundToInt()
+        SettingsSliderRow(
+            title = stringResource(R.string.settings_alphabet_edge_size),
+            valueLabel = "$edgeSizeRounded dp",
+            subtitle = stringResource(R.string.settings_alphabet_edge_size_desc),
+            value = alphabetEdgeSizeSlider,
+            onValueChange = { alphabetEdgeSizeSlider = it },
+            onValueChangeFinished = { onAlphabetEdgeSizeChangeFinished(alphabetEdgeSizeSlider.roundToInt()) },
+            valueRange = 16f..64f,
+            steps = 23,
         )
     }
-    SettingsToggle(
-        title = stringResource(R.string.settings_show_alphabet_home),
-        subtitle = stringResource(R.string.settings_show_alphabet_home_desc),
-        checked = homePrefs.showAlphabetOnHome,
-        onCheckedChange = onShowAlphabetOnHomeChange,
-    )
-    val posRounded = alphabetPosSlider.roundToInt()
-    SettingsSliderRow(
-        title = stringResource(R.string.settings_alphabet_position),
-        valueLabel = "$posRounded%",
-        subtitle = stringResource(R.string.settings_alphabet_position_desc),
-        value = alphabetPosSlider,
-        onValueChange = { alphabetPosSlider = it },
-        onValueChangeFinished = { onAlphabetPosChangeFinished(alphabetPosSlider.roundToInt()) },
-        valueRange = 0f..100f,
-        steps = 19,
-    )
-    val edgeSizeRounded = alphabetEdgeSizeSlider.roundToInt()
-    SettingsSliderRow(
-        title = stringResource(R.string.settings_alphabet_edge_size),
-        valueLabel = "$edgeSizeRounded dp",
-        subtitle = stringResource(R.string.settings_alphabet_edge_size_desc),
-        value = alphabetEdgeSizeSlider,
-        onValueChange = { alphabetEdgeSizeSlider = it },
-        onValueChangeFinished = { onAlphabetEdgeSizeChangeFinished(alphabetEdgeSizeSlider.roundToInt()) },
-        valueRange = 16f..64f,
-        steps = 23,
-    )
 }
 
 @Composable
-internal fun SystemAndBackupSettingsContent(
+internal fun SearchAndGestureSettingsContent(
+    homePrefs: HomePrefs,
+    selectedBottomBarMode: BottomBarMode,
+    selectedWebSearchEngine: WebSearchEngine,
+    selectedAssistantSearchEngine: AssistantSearchEngine,
+    isContactsGranted: Boolean,
+    isAccessibilityEnabled: Boolean,
+    accessibilityMissing: Boolean,
+    assistantAppSubtitle: String,
+    onOpenAssistantAppPicker: () -> Unit,
+    onSearchWebChange: (Boolean) -> Unit,
+    onOpenSearchEngineDialog: () -> Unit,
+    onSearchAssistantChange: (Boolean) -> Unit,
+    onOpenAssistantSearchEngineDialog: () -> Unit,
+    onSearchContactsChange: (Boolean) -> Unit,
+    swipeSubtitle: @Composable (HomeSwipeDirection) -> String,
+    onEditSwipe: (HomeSwipeDirection) -> Unit,
+    onDoubleTapToLockChange: (Boolean) -> Unit,
+    onOpenAccessibilityDisclosure: () -> Unit,
+) {
+    SettingsGroup(stringResource(R.string.settings_subsection_search)) {
+        SettingsToggle(
+            title = stringResource(R.string.settings_search_web),
+            subtitle = stringResource(R.string.settings_search_web_desc),
+            checked = homePrefs.searchWeb,
+            onCheckedChange = onSearchWebChange,
+        )
+        val showSearchEngineSetting = homePrefs.searchWeb ||
+        if (showSearchEngineSetting) {
+            SettingsAction(
+                title = stringResource(R.string.settings_web_search_engine),
+                subtitle = selectedWebSearchEngine.label,
+                onClick = onOpenSearchEngineDialog,
+            )
+        }
+        SettingsToggle(
+            title = stringResource(R.string.settings_search_contacts),
+            subtitle = stringResource(
+                if (homePrefs.searchContacts && !isContactsGranted) {
+                    R.string.settings_search_contacts_needs_permission
+                } else {
+                    R.string.settings_search_contacts_desc
+                },
+            ),
+            checked = homePrefs.searchContacts && isContactsGranted,
+            onCheckedChange = onSearchContactsChange,
+        )
+        SettingsToggle(
+            title = stringResource(R.string.settings_search_assistant),
+            subtitle = stringResource(R.string.settings_search_assistant_desc),
+            checked = homePrefs.searchAssistant,
+            onCheckedChange = onSearchAssistantChange,
+        )
+        if (homePrefs.searchAssistant) {
+            SettingsAction(
+                title = stringResource(R.string.settings_assistant_search_engine),
+                subtitle = selectedAssistantSearchEngine.label,
+                onClick = onOpenAssistantSearchEngineDialog,
+            )
+        }
+        val showAssistantAppSetting = selectedBottomBarMode != BottomBarMode.NONE ||
+        if (showAssistantAppSetting) {
+            SettingsAction(
+                title = stringResource(R.string.settings_assistant_app),
+                subtitle = assistantAppSubtitle,
+                onClick = onOpenAssistantAppPicker,
+            )
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_section_gestures)) {
+        HomeSwipeDirection.entries.forEach { direction ->
+            SettingsAction(
+                title = stringResource(homeSwipeTitleRes(direction)),
+                subtitle = swipeSubtitle(direction),
+                onClick = { onEditSwipe(direction) },
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            SettingsToggle(
+                title = stringResource(R.string.settings_double_tap_lock),
+                subtitle = stringResource(R.string.settings_double_tap_lock_desc),
+                checked = homePrefs.doubleTapToLock,
+                onCheckedChange = onDoubleTapToLockChange,
+            )
+            if (accessibilityMissing && !isAccessibilityEnabled) {
+                SettingsAction(
+                    title = stringResource(R.string.settings_enable_accessibility),
+                    subtitle = stringResource(R.string.settings_enable_accessibility_desc),
+                    onClick = onOpenAccessibilityDisclosure,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun NotificationSettingsContent(
+    homePrefs: HomePrefs,
+    onOpenNotificationSettings: () -> Unit,
+    notifAccessMissing: Boolean,
+    onOpenNotifAccess: () -> Unit,
+    onShowNotificationPreviewsChange: (Boolean) -> Unit,
+    onOpenInlineNotificationsDialog: () -> Unit,
+) {
+    SettingsGroup(stringResource(R.string.settings_section_notifications)) {
+        if (notifAccessMissing) {
+            SettingsAction(
+                title = stringResource(R.string.settings_enable_notif_access),
+                subtitle = stringResource(R.string.settings_enable_notif_access_hub_desc),
+                onClick = onOpenNotifAccess,
+            )
+        }
+        SettingsToggle(
+            title = stringResource(R.string.settings_notif_badges),
+            subtitle = stringResource(R.string.settings_notif_badges_desc),
+            checked = homePrefs.showNotificationPreviews,
+            onCheckedChange = onShowNotificationPreviewsChange,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_inline_notif_title),
+            subtitle = formatInlineNotificationsSummary(
+                favorites = homePrefs.inlineNotificationsFavorites,
+                folders = homePrefs.inlineNotificationsFolders,
+                appList = homePrefs.inlineNotificationsAppList,
+                favoritesLabel = stringResource(R.string.settings_inline_notif_favorites),
+                foldersLabel = stringResource(R.string.settings_inline_notif_folders),
+                appListLabel = stringResource(R.string.settings_inline_notif_app_list),
+                offLabel = stringResource(R.string.settings_off),
+            ),
+            onClick = onOpenInlineNotificationsDialog,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_system_notifications),
+            subtitle = stringResource(R.string.settings_opens_system_settings),
+            onClick = onOpenNotificationSettings,
+        )
+    }
+}
+
+@Composable
+internal fun SystemSettingsContent(
+    onOpenLockScreenSettings: () -> Unit,
     selectedLanguageLabel: String,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
@@ -990,35 +1004,59 @@ internal fun SystemAndBackupSettingsContent(
     onOpenDefaultLauncher: () -> Unit,
     onOpenLanguageDialog: () -> Unit,
 ) {
-    SectionHeader(stringResource(R.string.settings_section_backup))
-    SettingsAction(
-        title = stringResource(R.string.settings_backup_export),
-        subtitle = stringResource(R.string.settings_backup_export_desc),
-        onClick = onExportBackup,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_backup_import),
-        subtitle = stringResource(R.string.settings_backup_import_desc),
-        onClick = onImportBackup,
-    )
+    SettingsGroup(stringResource(R.string.settings_group_general)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_language),
+            subtitle = selectedLanguageLabel,
+            onClick = onOpenLanguageDialog,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_default_launcher),
+            subtitle = stringResource(R.string.settings_default_launcher_desc),
+            onClick = onOpenDefaultLauncher,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_lock_screen),
+            subtitle = stringResource(R.string.settings_opens_system_settings),
+            onClick = onOpenLockScreenSettings,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_refresh_apps),
+            subtitle = stringResource(R.string.settings_refresh_apps_desc),
+            onClick = onRefreshApps,
+        )
+    }
+    SettingsGroup(stringResource(R.string.settings_section_backup)) {
+        SettingsAction(
+            title = stringResource(R.string.settings_backup_export),
+            subtitle = stringResource(R.string.settings_backup_export_desc),
+            onClick = onExportBackup,
+        )
+        SettingsAction(
+            title = stringResource(R.string.settings_backup_import),
+            subtitle = stringResource(R.string.settings_backup_import_desc),
+            onClick = onImportBackup,
+        )
+    }
+}
 
-    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-    SectionHeader(stringResource(R.string.settings_section_system))
-    SettingsAction(
-        title = stringResource(R.string.settings_refresh_apps),
-        subtitle = stringResource(R.string.settings_refresh_apps_desc),
-        onClick = onRefreshApps,
+/** A titled card that keeps related settings together. */
+@Composable
+private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp),
     )
-    SettingsAction(
-        title = stringResource(R.string.settings_default_launcher),
-        subtitle = stringResource(R.string.settings_default_launcher_desc),
-        onClick = onOpenDefaultLauncher,
-    )
-    SettingsAction(
-        title = stringResource(R.string.settings_language),
-        subtitle = selectedLanguageLabel,
-        onClick = onOpenLanguageDialog,
-    )
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp), content = content)
+    }
+    Spacer(modifier = Modifier.height(16.dp))
 }
 
 @Composable

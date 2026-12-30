@@ -525,13 +525,13 @@
     <string name="shortcut_pin_from_app">From %1$s</string>
 
     <!-- Settings categories and subsections -->
-    <string name="settings_category_home">Home &amp; Notifications</string>
-    <string name="settings_category_navigation_search">Navigation &amp; Search</string>
+    <string name="settings_category_home">Home screen</string>
+    <string name="settings_category_navigation_search">Search &amp; Gestures</string>
     <string name="settings_category_system_backup">System &amp; Backup</string>
-    <string name="settings_category_appearance_desc">Theme, icon pack, clock, text size, display</string>
-    <string name="settings_category_home_desc">Favorites, widgets, quick chips, media, notifications</string>
-    <string name="settings_category_navigation_search_desc">Search, gestures, hidden apps, alphabet rail</string>
-    <string name="settings_category_system_backup_desc">Export, import, refresh apps, default launcher, language</string>
+    <string name="settings_category_appearance_desc">Theme, text, wallpaper, blur, icons</string>
+    <string name="settings_category_home_desc">Clock, weather, favorites, widgets, bottom buttons</string>
+    <string name="settings_category_navigation_search_desc">Web and contact search, swipes, double tap</string>
+    <string name="settings_category_system_backup_desc">Language, default launcher, backup</string>
     <string name="settings_subsection_style">Style</string>
     <string name="settings_clock_title">Clock</string>
     <string name="settings_inline_notif_title">Inline notifications</string>
@@ -671,4 +671,16 @@
     <string name="pill_short">Short</string>
     <string name="pill_medium">Medium</string>
     <string name="pill_long">Long</string>
+    <string name="settings_category_apps">App drawer &amp; Folders</string>
+    <string name="settings_category_apps_desc">Grid, hidden apps, folders, A–Z alphabet</string>
+    <string name="settings_category_notifications_desc">Badges and notification previews</string>
+    <string name="settings_group_wallpaper">Wallpaper &amp; screen</string>
+    <string name="settings_group_icons">Icons</string>
+    <string name="settings_group_header">Clock &amp; top of screen</string>
+    <string name="settings_group_weather_calendar">Weather, calendar &amp; tasks</string>
+    <string name="settings_group_widgets_media">Widgets &amp; media</string>
+    <string name="settings_group_bottom">Bottom of screen</string>
+    <string name="settings_group_drawer">App drawer</string>
+    <string name="settings_group_alphabet">A–Z alphabet</string>
+    <string name="settings_group_general">General</string>
 </resources>
