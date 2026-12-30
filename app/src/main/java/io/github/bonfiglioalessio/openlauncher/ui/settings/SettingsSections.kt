@@ -883,6 +883,7 @@ internal fun SearchAndGestureSettingsContent(
             onCheckedChange = onSearchWebChange,
         )
         val showSearchEngineSetting = homePrefs.searchWeb ||
+            QuickButtonAction.WebSearch in homePrefs.gestureActions
         if (showSearchEngineSetting) {
             SettingsAction(
                 title = stringResource(R.string.settings_web_search_engine),
@@ -916,6 +917,7 @@ internal fun SearchAndGestureSettingsContent(
             )
         }
         val showAssistantAppSetting = selectedBottomBarMode != BottomBarMode.NONE ||
+            QuickButtonAction.Assistant in homePrefs.gestureActions
         if (showAssistantAppSetting) {
             SettingsAction(
                 title = stringResource(R.string.settings_assistant_app),
