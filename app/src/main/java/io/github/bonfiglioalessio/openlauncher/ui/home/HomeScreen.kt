@@ -1714,38 +1714,6 @@ fun HomeScreen(
                         }
                     }
 
-                    when (bottomBarMode) {
-                        BottomBarMode.SEARCH -> HomeSearchBar(
-                            onSearchClick = { viewModel.openSearch() },
-                            onVoiceClick = { openAssistantVoice() },
-                            webSearchEnabled = homePrefs.searchWeb,
-                            assistantAppLabel = resolvedAssistantLabel,
-                            onSearchLongClick = if (homePrefs.searchWeb) {
-                                { modals.showEditWebSearchEngine = true }
-                            } else {
-                                null
-                            },
-                            onVoiceLongClick = { modals.showEditAssistantApp = true },
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                        )
-                        BottomBarMode.GEMINI -> {
-                            val isGeminiAssistant =
-                                (customAssistantApp == null && selectedAssistantEngine == AssistantSearchEngine.GEMINI) ||
-                                    customAssistantApp?.packageName in AssistantSearchEngine.GEMINI.appPackages
-                            GeminiBar(
-                                onAskClick = { openAssistantText() },
-                                onVoiceClick = { openAssistantVoice() },
-                                onLiveClick = { openAssistantApp() },
-                                assistantApp = resolvedAssistantApp,
-                                assistantLabel = resolvedAssistantLabel,
-                                showVoiceAndLiveActions = isGeminiAssistant,
-                                onLongClick = { modals.showEditAssistantApp = true },
-                                modifier = Modifier.padding(horizontal = 24.dp),
-                            )
-                        }
-                        BottomBarMode.NONE -> Unit
-                    }
-
                     if (showQuickButton || dockApps.isNotEmpty()) {
                     val quickButton: @Composable () -> Unit = {
                         val tapAction = homePrefs.resolvedQuickButtonTap
@@ -1807,6 +1775,39 @@ fun HomeScreen(
                                 if (showQuickButton) quickButton()
                             }
                         }
+                    }
+
+                    // The bottom bar always sits lowest, under the dock and Quick button.
+                    when (bottomBarMode) {
+                        BottomBarMode.SEARCH -> HomeSearchBar(
+                            onSearchClick = { viewModel.openSearch() },
+                            onVoiceClick = { openAssistantVoice() },
+                            webSearchEnabled = homePrefs.searchWeb,
+                            assistantAppLabel = resolvedAssistantLabel,
+                            onSearchLongClick = if (homePrefs.searchWeb) {
+                                { modals.showEditWebSearchEngine = true }
+                            } else {
+                                null
+                            },
+                            onVoiceLongClick = { modals.showEditAssistantApp = true },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+                        BottomBarMode.GEMINI -> {
+                            val isGeminiAssistant =
+                                (customAssistantApp == null && selectedAssistantEngine == AssistantSearchEngine.GEMINI) ||
+                                    customAssistantApp?.packageName in AssistantSearchEngine.GEMINI.appPackages
+                            GeminiBar(
+                                onAskClick = { openAssistantText() },
+                                onVoiceClick = { openAssistantVoice() },
+                                onLiveClick = { openAssistantApp() },
+                                assistantApp = resolvedAssistantApp,
+                                assistantLabel = resolvedAssistantLabel,
+                                showVoiceAndLiveActions = isGeminiAssistant,
+                                onLongClick = { modals.showEditAssistantApp = true },
+                                modifier = Modifier.padding(horizontal = 24.dp),
+                            )
+                        }
+                        BottomBarMode.NONE -> Unit
                     }
                 }
             }
@@ -1930,7 +1931,9 @@ fun HomeScreen(
         ) {
             // Keeps the edge touch strip off the Quick button in the corner.
             val quickButtonInset = if ((homePrefs.showQuickButton || DockStore.appKeys.isNotEmpty()) && uiMode is HomeUiMode.Home) {
-                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 78.dp
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 78.dp +
+                    // The bottom bar below lifts the dock row.
+                    if (BottomBarMode.fromId(homePrefs.bottomBarMode) != BottomBarMode.NONE) 68.dp else 0.dp
             } else {
                 0.dp
             }
