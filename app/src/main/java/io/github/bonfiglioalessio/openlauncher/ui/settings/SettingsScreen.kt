@@ -270,7 +270,8 @@ fun SettingsScreen(
         installedIconPacks,
         systemDefaultLabel,
         builtInOutlineLabel,
-    , coloredOutlineLabel) {
+        coloredOutlineLabel,
+    ) {
         when (val pkg = homePrefs.iconPackPackage) {
             null -> systemDefaultLabel
             BUILTIN_OUTLINE_ICON_PACK -> builtInOutlineLabel
