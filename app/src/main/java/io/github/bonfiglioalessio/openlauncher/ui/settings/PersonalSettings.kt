@@ -39,7 +39,7 @@ internal fun FrameShapeSetting() {
     var show by remember { mutableStateOf(false) }
     SettingsAction(
         title = stringResource(R.string.frame_shape_title),
-        subtitle = DockStore.frameShape.label,
+        subtitle = stringResource(DockStore.frameShape.labelRes),
         onClick = { show = true },
     )
     if (show) {
@@ -47,7 +47,7 @@ internal fun FrameShapeSetting() {
             title = stringResource(R.string.frame_shape_title),
             options = FrameShape.entries,
             selected = DockStore.frameShape,
-            label = { it.label },
+            label = { stringResource(it.labelRes) },
             onSelect = { DockStore.chooseFrameShape(context, it) },
             onDismiss = { show = false },
         )
@@ -59,7 +59,7 @@ private fun <T> ChoiceDialog(
     title: String,
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -101,7 +101,9 @@ internal fun HeaderPersonalSettings() {
     var showPill by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf<String?>(null) }
 
-    val positionLabel = { atStart: Boolean -> if (atStart) "Left, before the date" else "After the battery percentage" }
+    val positionLabel: @Composable (Boolean) -> String = { atStart ->
+        stringResource(if (atStart) R.string.greeting_at_start else R.string.greeting_at_end)
+    }
     SettingsAction(
         title = stringResource(R.string.greeting_title),
         subtitle = DockStore.greeting.ifEmpty { stringResource(R.string.greeting_empty) },
@@ -114,7 +116,7 @@ internal fun HeaderPersonalSettings() {
     )
     SettingsAction(
         title = stringResource(R.string.search_pill_title),
-        subtitle = DockStore.searchPill.label,
+        subtitle = stringResource(DockStore.searchPill.labelRes),
         onClick = { showPill = true },
     )
 
@@ -133,7 +135,7 @@ internal fun HeaderPersonalSettings() {
             title = stringResource(R.string.search_pill_title),
             options = SearchPillSize.entries,
             selected = DockStore.searchPill,
-            label = { it.label },
+            label = { stringResource(it.labelRes) },
             onSelect = { DockStore.chooseSearchPill(context, it) },
             onDismiss = { showPill = false },
         )
@@ -211,13 +213,13 @@ internal fun DrawerPersonalSettings() {
         var showStyle by remember { mutableStateOf(false) }
         SettingsAction(
             title = stringResource(R.string.drawer_frame_title),
-            subtitle = DockStore.drawerFrame?.label ?: "None",
+            subtitle = stringResource(DockStore.drawerFrame?.labelRes ?: R.string.option_none),
             onClick = { showFrame = true },
         )
         if (DockStore.drawerFrame != null) {
             SettingsAction(
                 title = stringResource(R.string.drawer_frame_style_title),
-                subtitle = DockStore.drawerFrameStyle.label,
+                subtitle = stringResource(DockStore.drawerFrameStyle.labelRes),
                 onClick = { showStyle = true },
             )
         }
@@ -226,7 +228,7 @@ internal fun DrawerPersonalSettings() {
                 title = stringResource(R.string.drawer_frame_title),
                 options = listOf<FrameShape?>(null) + FrameShape.entries,
                 selected = DockStore.drawerFrame,
-                label = { it?.label ?: "None" },
+                label = { stringResource(it?.labelRes ?: R.string.option_none) },
                 onSelect = { DockStore.chooseDrawerFrame(context, it) },
                 onDismiss = { showFrame = false },
             )
@@ -236,10 +238,23 @@ internal fun DrawerPersonalSettings() {
                 title = stringResource(R.string.drawer_frame_style_title),
                 options = DrawerFrameStyle.entries,
                 selected = DockStore.drawerFrameStyle,
-                label = { it.label },
+                label = { stringResource(it.labelRes) },
                 onSelect = { DockStore.chooseDrawerFrameStyle(context, it) },
                 onDismiss = { showStyle = false },
             )
         }
     }
+}
+
+/** One switch for the blur behind folders and the app drawer. */
+@Composable
+internal fun BackgroundBlurSetting() {
+    val context = LocalContext.current
+    DockStore.load(context)
+    SettingsToggle(
+        title = stringResource(R.string.background_blur_title),
+        subtitle = stringResource(R.string.background_blur_desc),
+        checked = DockStore.backgroundBlur,
+        onCheckedChange = { DockStore.updateBackgroundBlur(context, it) },
+    )
 }

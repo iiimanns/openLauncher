@@ -223,7 +223,7 @@ fun FolderPopupSheet(
             val maxAppsHeight = when {
                 hasWidget && isPopupStyle -> 240.dp
                 hasWidget -> 280.dp
-                isPopupStyle -> 380.dp
+                isPopupStyle -> 340.dp
                 else -> 420.dp
             }
             LazyColumn(

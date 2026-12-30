@@ -628,30 +628,47 @@
     <string name="add_to_dock">Add to Dock</string>
     <string name="remove_from_dock">Remove from Dock</string>
     <string name="dock_full">Dock is full (max 3 apps)</string>
-    <string name="frame_shape_title" translatable="false">Frame shape</string>
-    <string name="greeting_title" translatable="false">Text</string>
-    <string name="drawer_grid_title" translatable="false">Grid app drawer</string>
-    <string name="drawer_grid_desc" translatable="false">Icons in a vertical grid with a search pill on top</string>
-    <string name="drawer_blur_title" translatable="false">Drawer background blur</string>
-    <string name="drawer_search_hint" translatable="false">Search all apps</string>
-    <string name="drawer_icon_size_title" translatable="false">Icon size</string>
-    <string name="drawer_labels_title" translatable="false">Show app names</string>
-    <string name="drawer_labels_desc" translatable="false">Text under each icon in the grid</string>
-    <string name="drawer_frame_title" translatable="false">Icon frame</string>
-    <string name="drawer_frame_style_title" translatable="false">Frame style</string>
-    <string name="greeting_empty" translatable="false">Off</string>
-    <string name="greeting_position_title" translatable="false">Text position</string>
-    <string name="search_pill_title" translatable="false">Google search beside clock</string>
-    <string name="clock_style_jumbo" translatable="false">Jumbo</string>
-    <string name="clock_style_jumbo_desc" translatable="false">Extra large thin digits</string>
-    <string name="clock_style_duo" translatable="false">Duo</string>
-    <string name="clock_style_duo_desc" translatable="false">Heavy hours, thin minutes</string>
-    <string name="clock_style_heavy" translatable="false">Poster</string>
-    <string name="clock_style_heavy_desc" translatable="false">Big heavy two-line digits</string>
-    <string name="clock_style_capsule" translatable="false">Capsule</string>
-    <string name="clock_style_capsule_desc" translatable="false">Time inside a soft pill</string>
-    <string name="clock_style_tiles" translatable="false">Tiles</string>
-    <string name="clock_style_tiles_desc" translatable="false">Hours and minutes in two squares</string>
-    <string name="clock_style_analog" translatable="false">Analog</string>
-    <string name="clock_style_analog_desc" translatable="false">Round dial with hands</string>
+    <string name="frame_shape_title">Frame shape</string>
+    <string name="greeting_title">Text</string>
+    <string name="drawer_grid_title">Grid app drawer</string>
+    <string name="drawer_grid_desc">Icons in a vertical grid with a search pill on top</string>
+    <string name="drawer_blur_title">Drawer background blur</string>
+    <string name="drawer_search_hint">Search all apps</string>
+    <string name="drawer_icon_size_title">Icon size</string>
+    <string name="drawer_labels_title">Show app names</string>
+    <string name="drawer_labels_desc">Text under each icon in the grid</string>
+    <string name="drawer_frame_title">Icon frame</string>
+    <string name="drawer_frame_style_title">Frame style</string>
+    <string name="greeting_empty">Off</string>
+    <string name="greeting_position_title">Text position</string>
+    <string name="search_pill_title">Google search beside clock</string>
+    <string name="clock_style_jumbo">Jumbo</string>
+    <string name="clock_style_jumbo_desc">Extra large thin digits</string>
+    <string name="clock_style_duo">Duo</string>
+    <string name="clock_style_duo_desc">Heavy hours, thin minutes</string>
+    <string name="clock_style_heavy">Poster</string>
+    <string name="clock_style_heavy_desc">Big heavy two-line digits</string>
+    <string name="clock_style_capsule">Capsule</string>
+    <string name="clock_style_capsule_desc">Time inside a soft pill</string>
+    <string name="clock_style_tiles">Tiles</string>
+    <string name="clock_style_tiles_desc">Hours and minutes in two squares</string>
+    <string name="clock_style_analog">Analog</string>
+    <string name="clock_style_analog_desc">Round dial with hands</string>
+    <string name="background_blur_title">Background blur</string>
+    <string name="background_blur_desc">Behind folders and the app drawer</string>
+    <string name="option_none">None</string>
+    <string name="option_off">Off</string>
+    <string name="greeting_at_start">Left, before the date</string>
+    <string name="greeting_at_end">After the battery percentage</string>
+    <string name="shape_circle">Circle / pill</string>
+    <string name="shape_rounded">Rounded</string>
+    <string name="shape_square">Square</string>
+    <string name="shape_leaf">Leaf</string>
+    <string name="frame_soft">Soft</string>
+    <string name="frame_outline">Outline</string>
+    <string name="frame_glass">Glass</string>
+    <string name="frame_black">Black</string>
+    <string name="pill_short">Short</string>
+    <string name="pill_medium">Medium</string>
+    <string name="pill_long">Long</string>
 </resources>

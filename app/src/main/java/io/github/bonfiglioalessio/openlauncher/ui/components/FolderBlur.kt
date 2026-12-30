@@ -31,8 +31,10 @@ data class FolderGlass(val containerAlpha: Float, val scrimAlpha: Float)
 fun rememberFolderGlass(folderOpen: Boolean): FolderGlass {
     val context = LocalContext.current
     // Re-checked on every open: battery saver can switch cross-window blur off.
-    return remember(folderOpen) {
+    val blur = DockStore.backgroundBlur
+    return remember(folderOpen, blur) {
         when {
+            !blur -> FolderGlass(0.96f, 0.50f)
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S -> FolderGlass(1f, 0.50f)
             context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true ->
                 FolderGlass(0.55f, 0.25f)

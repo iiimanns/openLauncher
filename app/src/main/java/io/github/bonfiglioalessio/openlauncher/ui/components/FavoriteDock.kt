@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.bonfiglioalessio.openlauncher.R
 import io.github.bonfiglioalessio.openlauncher.data.model.AppInfo
 import io.github.bonfiglioalessio.openlauncher.ui.theme.HomeTextColor
 
@@ -30,30 +31,30 @@ const val MAX_DOCK_APPS = 3
 const val MAX_GREETING_LENGTH = 24
 
 /** How an icon frame in the grid drawer is painted. */
-enum class DrawerFrameStyle(val label: String) {
-    SOFT("Soft"),
-    OUTLINE("Outline"),
-    GLASS("Glass"),
-    BLACK("Black"),
+enum class DrawerFrameStyle(val labelRes: Int) {
+    SOFT(R.string.frame_soft),
+    OUTLINE(R.string.frame_outline),
+    GLASS(R.string.frame_glass),
+    BLACK(R.string.frame_black),
 }
 
 const val MIN_DRAWER_ICON_DP = 36
 const val MAX_DRAWER_ICON_DP = 64
 
 /** Length of the Google search pill beside the clock. */
-enum class SearchPillSize(val label: String, val widthDp: Int) {
-    OFF("Off", 0),
-    SHORT("Short", 92),
-    MEDIUM("Medium", 128),
-    LONG("Long", 176),
+enum class SearchPillSize(val labelRes: Int, val widthDp: Int) {
+    OFF(R.string.option_off, 0),
+    SHORT(R.string.pill_short, 92),
+    MEDIUM(R.string.pill_medium, 128),
+    LONG(R.string.pill_long, 176),
 }
 
 /** Outline used by the dock frames and the Quick button. */
-enum class FrameShape(val label: String, val shape: Shape) {
-    CIRCLE("Circle / pill", RoundedCornerShape(percent = 50)),
-    ROUNDED("Rounded", RoundedCornerShape(16.dp)),
-    SQUARE("Square", RoundedCornerShape(6.dp)),
-    LEAF("Leaf", RoundedCornerShape(topStart = 24.dp, topEnd = 6.dp, bottomEnd = 24.dp, bottomStart = 6.dp)),
+enum class FrameShape(val labelRes: Int, val shape: Shape) {
+    CIRCLE(R.string.shape_circle, RoundedCornerShape(percent = 50)),
+    ROUNDED(R.string.shape_rounded, RoundedCornerShape(16.dp)),
+    SQUARE(R.string.shape_square, RoundedCornerShape(6.dp)),
+    LEAF(R.string.shape_leaf, RoundedCornerShape(topStart = 24.dp, topEnd = 6.dp, bottomEnd = 24.dp, bottomStart = 6.dp)),
 }
 
 /** The apps pinned to the bottom dock, kept as app keys in their own preferences file. */
@@ -137,6 +138,15 @@ object DockStore {
         prefs(context).edit().putString("drawer_frame_style", value.name).apply()
     }
 
+    var backgroundBlur by mutableStateOf(true)
+        private set
+
+    fun updateBackgroundBlur(context: Context, enabled: Boolean) {
+        load(context)
+        backgroundBlur = enabled
+        prefs(context).edit().putBoolean("background_blur", enabled).apply()
+    }
+
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun chooseFrameShape(context: Context, value: FrameShape) {
@@ -165,6 +175,7 @@ object DockStore {
         drawerFrame = FrameShape.entries.firstOrNull { it.name == savedDrawerFrame }
         val savedFrameStyle = prefs(context).getString("drawer_frame_style", null)
         drawerFrameStyle = DrawerFrameStyle.entries.firstOrNull { it.name == savedFrameStyle } ?: DrawerFrameStyle.SOFT
+        backgroundBlur = prefs(context).getBoolean("background_blur", true)
         greetingAtStart = prefs(context).getBoolean("greeting_at_start", false)
         val savedPill = prefs(context).getString("search_pill", null)
         searchPill = SearchPillSize.entries.firstOrNull { it.name == savedPill } ?: SearchPillSize.MEDIUM

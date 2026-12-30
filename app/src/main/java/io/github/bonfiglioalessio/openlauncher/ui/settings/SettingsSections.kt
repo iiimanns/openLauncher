@@ -183,6 +183,7 @@ internal fun AppearanceSettingsContent(
         onClick = onOpenClockDialog,
     )
     HeaderPersonalSettings()
+    BackgroundBlurSetting()
 
     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
     SectionHeader(stringResource(R.string.settings_subsection_text))

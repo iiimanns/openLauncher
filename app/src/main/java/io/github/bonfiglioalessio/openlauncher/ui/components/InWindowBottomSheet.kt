@@ -52,6 +52,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.bonfiglioalessio.openlauncher.R
 import io.github.bonfiglioalessio.openlauncher.ui.theme.LocalOverlayText
@@ -242,8 +249,13 @@ fun <T : Any> BoxScope.InWindowBottomSheet(
     }
 }
 
+/** Where the latest touch went down, in the coordinates of the full-screen home box. */
+object LastTouch {
+    var position = Offset.Zero
+}
+
 /**
- * Centered popup card drawn inside the caller's window, styled like [InWindowBottomSheet].
+ * Popup card drawn inside the caller's window, styled like [InWindowBottomSheet].
  *
  * Uses GPU-only scale/alpha/translation animations in `graphicsLayer` with zero per-open
  * WindowManager Binder calls, making folder content easier to reach higher on screen.
@@ -277,6 +289,16 @@ fun <T : Any> BoxScope.InWindowPopup(
         }
     }
 
+    // Taken when the popup opens; later touches inside it must not move it.
+    val anchor = remember { arrayOf(Offset.Zero) }
+    val wasVisible = remember { BooleanArray(1) }
+    if (visible && !wasVisible[0]) anchor[0] = LastTouch.position
+    wasVisible[0] = visible
+    val origin = remember { arrayOf(TransformOrigin.Center) }
+    val density = LocalDensity.current
+    val topInset = WindowInsets.statusBars.getTop(density)
+    val bottomInset = WindowInsets.navigationBars.getBottom(density)
+
     if (!visible && !mounted) return
     @Suppress("UNCHECKED_CAST")
     val shown = (item ?: lastItem[0]) as T? ?: return
@@ -301,12 +323,29 @@ fun <T : Any> BoxScope.InWindowPopup(
 
     Column(
         modifier = Modifier
-            .align(Alignment.Center)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 32.dp)
-            .widthIn(max = 420.dp)
-            .fillMaxWidth()
+            .matchParentSize()
+            // Beside the tapped folder: right of it for a tap on the left, else left of it.
+            .layout { measurable, constraints ->
+                val edge = 12.dp.roundToPx()
+                val beside = 76.dp.roundToPx()
+                val width = minOf(300.dp.roundToPx(), constraints.maxWidth - beside - edge)
+                val top = topInset + edge
+                val bottom = constraints.maxHeight - bottomInset - edge
+                val card = measurable.measure(
+                    Constraints(minWidth = width, maxWidth = width, maxHeight = (bottom - top).coerceAtLeast(0)),
+                )
+                val onLeft = anchor[0].x < constraints.maxWidth * 0.65f
+                val x = if (onLeft) {
+                    beside.coerceAtMost(constraints.maxWidth - width - edge)
+                } else {
+                    (constraints.maxWidth - beside - width).coerceAtLeast(edge)
+                }
+                val y = (anchor[0].y.toInt() - card.height / 2).coerceIn(top, maxOf(top, bottom - card.height))
+                // Grow out of the side that faces the folder.
+                val pivotY = ((anchor[0].y - y) / card.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                origin[0] = TransformOrigin(if (onLeft) 0f else 1f, pivotY)
+                layout(constraints.maxWidth, constraints.maxHeight) { card.place(x, y) }
+            }
             .graphicsLayer {
                 val p = progress.value
                 // Opacity finishes early; the spring's small overshoot is left to the scale.
@@ -314,7 +353,7 @@ fun <T : Any> BoxScope.InWindowPopup(
                 val scale = 0.80f + 0.20f * p
                 scaleX = scale
                 scaleY = scale
-                translationY = (1f - p) * 32.dp.toPx()
+                transformOrigin = origin[0]
             }
             .clip(popupShape)
             .background(colors.container.copy(alpha = containerAlpha))

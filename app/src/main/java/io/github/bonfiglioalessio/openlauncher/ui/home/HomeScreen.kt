@@ -1,6 +1,7 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
 import io.github.bonfiglioalessio.openlauncher.data.repository.HomePrefs
+import io.github.bonfiglioalessio.openlauncher.ui.components.LastTouch
 import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
 import io.github.bonfiglioalessio.openlauncher.ui.components.FavoriteDock
 import io.github.bonfiglioalessio.openlauncher.ui.components.folderBackdropBlur
@@ -1080,10 +1081,15 @@ fun HomeScreen(
                 .then(
                     if (dimAlpha > 0f) Modifier.background(Color.Black.copy(alpha = dimAlpha))
                     else Modifier
-                ),
+                )
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        LastTouch.position = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position
+                    }
+                },
         ) {
         val folderBlurState = animateFloatAsState(
-            targetValue = if (modals.openFolderId != null) 1f else 0f,
+            targetValue = if (modals.openFolderId != null && DockStore.backgroundBlur) 1f else 0f,
             animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing),
             label = "folderBlur",
         )
@@ -1092,7 +1098,7 @@ fun HomeScreen(
             (uiMode is HomeUiMode.AlphabetBrowse ||
                 (uiMode as? HomeUiMode.AlphabetScrubbing)?.entry.let { it != null && it != RailEntry.Favorites })
         WallpaperBlurEffect(
-            active = modals.openFolderId != null || gridDrawerOpen,
+            active = DockStore.backgroundBlur && (modals.openFolderId != null || gridDrawerOpen),
             radius = if (gridDrawerOpen) (DockStore.drawerBlurPercent * 0.6f).dp else 28.dp,
         )
         var drawerScrollEntry by remember { mutableStateOf<RailEntry?>(null) }
