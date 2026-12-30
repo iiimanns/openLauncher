@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.UserHandle
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
@@ -70,6 +71,10 @@ object AppIconCache {
     @Volatile
     private var builtInOutlineEnabled: Boolean = false
 
+    /** Built-in outline icons take each app's brand color instead of white. */
+    @Volatile
+    private var coloredOutline: Boolean = false
+
     @Volatile
     private var packGeneration: Int = 0
 
@@ -90,9 +95,10 @@ object AppIconCache {
         }
     }
 
-    fun setBuiltInOutlineMode() {
-        if (!builtInOutlineEnabled || activeIconPack != null) {
+    fun setBuiltInOutlineMode(colored: Boolean = false) {
+        if (!builtInOutlineEnabled || activeIconPack != null || coloredOutline != colored) {
             builtInOutlineEnabled = true
+            coloredOutline = colored
             activeIconPack = null
             packGeneration++
             _iconGeneration.value = packGeneration
@@ -101,7 +107,11 @@ object AppIconCache {
     }
 
     fun activeIconPackPackage(): String? =
-        if (builtInOutlineEnabled) BUILTIN_OUTLINE_ICON_PACK else activeIconPack?.packageName
+        when {
+            !builtInOutlineEnabled -> activeIconPack?.packageName
+            coloredOutline -> BUILTIN_OUTLINE_COLOR_ICON_PACK
+            else -> BUILTIN_OUTLINE_ICON_PACK
+        }
 
     /** A picked icon gets its own entry, so switching back to the default needs no eviction. */
     private fun key(packageName: String, userSerialNumber: Long, sizePx: Int, iconOverrideId: String? = null): String =
@@ -133,8 +143,16 @@ object AppIconCache {
         packageManager: PackageManager?,
     ): ImageBitmap? = runCatching {
         when (override) {
-            is AppIconOverride.Outline ->
-                renderOutlineGlyphBitmap(override.glyph, sizePx).asImageBitmap()
+            is AppIconOverride.Outline -> {
+                val white = renderOutlineGlyphBitmap(override.glyph, sizePx).asImageBitmap()
+                if (builtInOutlineEnabled && coloredOutline) {
+                    val icon = launcherApps.getActivityList(packageName, userHandle)
+                        .firstOrNull()?.getIcon(densityDpi)
+                    tintOutlineBitmap(white, iconBrandColor(icon))
+                } else {
+                    white
+                }
+            }
             is AppIconOverride.Pack -> {
                 val pm = packageManager ?: return@runCatching null
                 IconPackManager.loadPackDrawable(pm, override.packPackage, override.drawableName, densityDpi)
@@ -211,7 +229,7 @@ object AppIconCache {
         val useOutline = builtInOutlineEnabled
         val bitmap = withContext(Dispatchers.IO) {
             if (useOutline) {
-                renderBuiltInOutlineIcon(
+                renderOutline(
                     packageName = packageName,
                     appLabel = appLabel,
                     fallbackDrawableProvider = {
@@ -253,6 +271,22 @@ object AppIconCache {
         return bitmap
     }
 
+    private fun renderOutline(
+        packageName: String,
+        appLabel: String?,
+        fallbackDrawableProvider: () -> Drawable?,
+        sizePx: Int,
+    ): ImageBitmap? {
+        val icon by lazy { fallbackDrawableProvider() }
+        val white = renderBuiltInOutlineIcon(
+            packageName = packageName,
+            appLabel = appLabel,
+            fallbackDrawableProvider = { icon },
+            sizePx = sizePx,
+        ) ?: return null
+        return if (coloredOutline) tintOutlineBitmap(white, iconBrandColor(icon)) else white
+    }
+
     suspend fun prewarmAll(
         launcherApps: LauncherApps,
         apps: List<AppInfo>,
@@ -279,7 +313,7 @@ object AppIconCache {
                 val cacheKey = key(app.packageName, app.userSerialNumber, sizePx)
                 if (cache[cacheKey] != null) continue
 
-                if (useOutline) {
+                if (useOutline && !coloredOutline) {
                     val directGlyph = resolveOutlineGlyph(app.packageName, app.systemLabel)
                     if (directGlyph != null) {
                         val rendered = renderBuiltInOutlineIcon(
@@ -297,7 +331,7 @@ object AppIconCache {
                         yield()
                         continue
                     }
-                } else {
+                } else if (!useOutline) {
                     val themed = loadFromIconPack(
                         packageName = app.packageName,
                         activityClassName = app.activityClassName,
@@ -337,7 +371,7 @@ object AppIconCache {
                     ?: continue
                 try {
                     val bitmap = if (useOutline) {
-                        renderBuiltInOutlineIcon(
+                        renderOutline(
                             packageName = app.packageName,
                             appLabel = app.systemLabel,
                             fallbackDrawableProvider = { target.getIcon(densityDpi) },

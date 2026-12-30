@@ -683,4 +683,6 @@
     <string name="settings_group_drawer">App drawer</string>
     <string name="settings_group_alphabet">A–Z alphabet</string>
     <string name="settings_group_general">General</string>
+    <string name="icon_pack_builtin_outline_color">Colored outline</string>
+    <string name="icon_pack_builtin_outline_color_desc">Outline icons in each app\'s own color</string>
 </resources>

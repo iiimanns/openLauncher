@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.components
 
+import io.github.bonfiglioalessio.openlauncher.util.isBuiltInIconPack
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,7 +75,7 @@ fun ChangeIconSheet(
 ) {
     val context = LocalContext.current
     val current = remember(app.iconOverrideId) { AppIconOverride.parse(app.iconOverrideId) }
-    val externalPack = iconPackKey?.takeIf { it != BUILTIN_OUTLINE_ICON_PACK }
+    val externalPack = iconPackKey?.takeIf { !isBuiltInIconPack(it) }
     val packLabel = remember(externalPack) {
         externalPack?.let { pkg ->
             runCatching {
@@ -200,7 +201,7 @@ internal fun FolderIconPickerBody(
 ) {
     val context = LocalContext.current
     val current = remember(currentCustomIcon) { AppIconOverride.parse(currentCustomIcon) }
-    val externalPack = iconPackKey?.takeIf { it != BUILTIN_OUTLINE_ICON_PACK }
+    val externalPack = iconPackKey?.takeIf { !isBuiltInIconPack(it) }
     val packLabel = remember(externalPack) {
         externalPack?.let { pkg ->
             runCatching {

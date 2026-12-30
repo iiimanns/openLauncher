@@ -1,5 +1,7 @@
 package io.github.bonfiglioalessio.openlauncher.ui.home
 
+import io.github.bonfiglioalessio.openlauncher.util.BUILTIN_OUTLINE_COLOR_ICON_PACK
+import io.github.bonfiglioalessio.openlauncher.util.isBuiltInIconPack
 import io.github.bonfiglioalessio.openlauncher.data.repository.HomePrefs
 import io.github.bonfiglioalessio.openlauncher.ui.components.LastTouch
 import io.github.bonfiglioalessio.openlauncher.ui.components.DockStore
@@ -527,9 +529,9 @@ fun HomeScreen(
             iconPackSynced = true
             return@LaunchedEffect
         }
-        if (requested == BUILTIN_OUTLINE_ICON_PACK) {
-            AppIconCache.setBuiltInOutlineMode()
-            activeIconPackKey = BUILTIN_OUTLINE_ICON_PACK
+        if (isBuiltInIconPack(requested)) {
+            AppIconCache.setBuiltInOutlineMode(colored = requested == BUILTIN_OUTLINE_COLOR_ICON_PACK)
+            activeIconPackKey = requested
             syncedIconPackPref = homePrefs.iconPackPackage
             iconPackSynced = true
             return@LaunchedEffect

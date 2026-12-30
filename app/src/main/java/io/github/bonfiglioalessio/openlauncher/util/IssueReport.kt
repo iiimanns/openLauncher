@@ -41,6 +41,7 @@ fun issueReportedSettings(prefs: HomePrefs): List<String> = buildList {
         "Icon pack: " + when (val pack = prefs.iconPackPackage) {
             null -> "System default"
             BUILTIN_OUTLINE_ICON_PACK -> "Outline (built-in)"
+            BUILTIN_OUTLINE_COLOR_ICON_PACK -> "Colored outline (built-in)"
             else -> pack
         }
     )

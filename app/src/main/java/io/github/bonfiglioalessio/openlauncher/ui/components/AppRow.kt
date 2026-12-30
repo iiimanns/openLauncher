@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.components
 
+import io.github.bonfiglioalessio.openlauncher.util.BUILTIN_OUTLINE_COLOR_ICON_PACK
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherApps
@@ -168,6 +169,7 @@ fun AppIcon(
                 // Only white outline strokes are inverted; a picked colored icon stays as it is.
                 colorFilter = if (
                     LocalInvertOutlineIcons.current &&
+                    iconPackKey != BUILTIN_OUTLINE_COLOR_ICON_PACK &&
                     (iconOverride?.isMonochromeOutline ?: (iconPackKey == BUILTIN_OUTLINE_ICON_PACK))
                 ) {
                     InvertRgbColorFilter

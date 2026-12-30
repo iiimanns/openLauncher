@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.data.backup
 
+import io.github.bonfiglioalessio.openlauncher.util.isBuiltInIconPack
 import android.content.Context
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -95,7 +96,7 @@ class LauncherBackupRepository @Inject constructor(
             val target = RestoreTarget(
                 profiles = appRepository.profileSerials(),
                 installedApps = installed,
-                isIconPackAvailable = { it == BUILTIN_OUTLINE_ICON_PACK || it in iconPacks },
+                isIconPackAvailable = { isBuiltInIconPack(it) || it in iconPacks },
                 hasCustomFont = customFontFile(context).exists(),
                 hasCustomAppFont = customAppFontFile(context).exists(),
                 availableLanguages = AppLocale.availableTags(context).toSet() + AppLocale.SYSTEM,

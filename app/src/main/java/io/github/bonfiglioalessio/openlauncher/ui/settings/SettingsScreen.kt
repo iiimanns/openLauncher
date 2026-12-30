@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.settings
 
+import io.github.bonfiglioalessio.openlauncher.util.BUILTIN_OUTLINE_COLOR_ICON_PACK
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -263,15 +264,17 @@ fun SettingsScreen(
     }
     val systemDefaultLabel = stringResource(R.string.icon_pack_system_default)
     val builtInOutlineLabel = stringResource(R.string.icon_pack_builtin_outline)
+    val coloredOutlineLabel = stringResource(R.string.icon_pack_builtin_outline_color)
     val selectedPackLabel = remember(
         homePrefs.iconPackPackage,
         installedIconPacks,
         systemDefaultLabel,
         builtInOutlineLabel,
-    ) {
+    , coloredOutlineLabel) {
         when (val pkg = homePrefs.iconPackPackage) {
             null -> systemDefaultLabel
             BUILTIN_OUTLINE_ICON_PACK -> builtInOutlineLabel
+            BUILTIN_OUTLINE_COLOR_ICON_PACK -> coloredOutlineLabel
             else -> installedIconPacks.firstOrNull { it.packageName == pkg }?.label ?: pkg
         }
     }

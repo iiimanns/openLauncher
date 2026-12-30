@@ -639,4 +639,6 @@
     <string name="settings_group_drawer">Daftar aplikasi</string>
     <string name="settings_group_alphabet">Alfabet A–Z</string>
     <string name="settings_group_general">Umum</string>
+    <string name="icon_pack_builtin_outline_color">Garis tepi berwarna</string>
+    <string name="icon_pack_builtin_outline_color_desc">Ikon garis dengan warna asli tiap aplikasi</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.data.backup
 
+import io.github.bonfiglioalessio.openlauncher.util.isBuiltInIconPack
 import androidx.datastore.preferences.core.Preferences
 import io.github.bonfiglioalessio.openlauncher.data.model.DrawerFoldersMode
 import io.github.bonfiglioalessio.openlauncher.data.model.FolderIconStyle
@@ -137,7 +138,7 @@ sealed class BackupSetting(val name: String) {
                 WeatherTempUnit.entries.idOrNull(id) { it.id }
             },
             Choice(PrefsRepository.ICON_PACK_PACKAGE) { id ->
-                id.trim().takeIf { it == BUILTIN_OUTLINE_ICON_PACK || isPlausiblePackageName(it) }
+                id.trim().takeIf { isBuiltInIconPack(it) || isPlausiblePackageName(it) }
             },
         )
     }

@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.ui.settings
 
+import io.github.bonfiglioalessio.openlauncher.util.BUILTIN_OUTLINE_COLOR_ICON_PACK
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -138,6 +139,12 @@ internal fun IconPackPickerSheet(
                 subtitle = stringResource(R.string.icon_pack_builtin_outline_desc),
                 selected = selectedPackage == BUILTIN_OUTLINE_ICON_PACK,
                 onClick = { onSelect(BUILTIN_OUTLINE_ICON_PACK) },
+            )
+            PickerOptionRow(
+                title = stringResource(R.string.icon_pack_builtin_outline_color),
+                subtitle = stringResource(R.string.icon_pack_builtin_outline_color_desc),
+                selected = selectedPackage == BUILTIN_OUTLINE_COLOR_ICON_PACK,
+                onClick = { onSelect(BUILTIN_OUTLINE_COLOR_ICON_PACK) },
             )
             if (installedIconPacks.isEmpty()) {
                 Text(

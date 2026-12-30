@@ -1,5 +1,6 @@
 package io.github.bonfiglioalessio.openlauncher.data.repository
 
+import io.github.bonfiglioalessio.openlauncher.util.isBuiltInIconPack
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -236,7 +237,7 @@ class AppRepository @Inject constructor(
 
     internal fun maybeReloadActiveIconPack(packageName: String, removed: Boolean = false) {
         val activePack = AppIconCache.activeIconPackPackage() ?: return
-        if (activePack == BUILTIN_OUTLINE_ICON_PACK || activePack != packageName) return
+        if (isBuiltInIconPack(activePack) || activePack != packageName) return
         repositoryScope.launch {
             if (removed) {
                 if (AppIconCache.activeIconPackPackage() == packageName) {
